@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>문의 - 지역굿즈</title>
+    <!-- 분할된 CSS 파일들 -->
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/search.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-left">
+                <a href="../index.html" class="logo">🏠 지역굿즈</a>
+                <nav class="nav">
+                    <a href="products.html" class="nav-link">상품</a>
+                    <a href="best-products.html" class="nav-link">베스트 상품</a>
+                    <a href="events.html" class="nav-link">이벤트</a>
+                    <a href="subscribe.html" class="nav-link">구독하기</a>
+                    <a href="contact.html" class="nav-link">문의</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="auth" id="authSection">
+                    <a href="login.html" class="btn-login">로그인</a>
+                    <a href="signup.html" class="btn-signup">회원가입</a>
+                </div>
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <span class="user-nickname" id="userNickname">사용자님</span>
+                    <a href="wishlist.html" class="user-link">❤️ 관심상품</a>
+                    <a href="cart.html" class="user-link">🛒 장바구니</a>
+                    <button class="logout-btn" onclick="logout()">로그아웃</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="categories">
+            <div class="container">
+                <h2 class="section-title">📞 고객센터</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 4rem; font-size: 1.1rem;">궁금한 점이 있으시면 언제든 문의해주세요</p>
+                
+                <!-- 연락처 정보 -->
+                <div class="contact-info">
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <div class="contact-icon">📞</div>
+                            <h4>전화 문의</h4>
+                            <p class="contact-detail">1588-1234</p>
+                            <p class="contact-time">평일 09:00 - 18:00</p>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-icon">💬</div>
+                            <h4>카카오톡 문의</h4>
+                            <p class="contact-detail">@지역굿즈</p>
+                            <p class="contact-time">24시간 접수 가능</p>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-icon">✉️</div>
+                            <h4>이메일 문의</h4>
+                            <p class="contact-detail">help@localgoods.kr</p>
+                            <p class="contact-time">24시간 접수 가능</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 문의 폼 -->
+                <div class="contact-form-section">
+                    <h3>📝 온라인 문의</h3>
+                    <form class="contact-form" id="contactForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">이름 *</label>
+                                <input type="text" id="name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">이메일 *</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">연락처</label>
+                                <input type="tel" id="phone" name="phone">
+                            </div>
+                            <div class="form-group">
+                                <label for="category">문의 유형 *</label>
+                                <select id="category" name="category" required>
+                                    <option value="">선택해주세요</option>
+                                    <option value="order">주문/배송</option>
+                                    <option value="product">상품</option>
+                                    <option value="subscription">구독</option>
+                                    <option value="refund">교환/환불</option>
+                                    <option value="partnership">입점 문의</option>
+                                    <option value="other">기타</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subject">제목 *</label>
+                            <input type="text" id="subject" name="subject" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="message">문의 내용 *</label>
+                            <textarea id="message" name="message" rows="6" required placeholder="문의하실 내용을 자세히 작성해주세요."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="attachment">첨부파일</label>
+                            <input type="file" id="attachment" name="attachment" accept="image/*,.pdf,.doc,.docx">
+                            <small>이미지, PDF, 문서 파일만 업로드 가능 (최대 10MB)</small>
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="privacy" name="privacy" required>
+                                <span class="checkmark"></span>
+                                개인정보 수집 및 이용에 동의합니다. <a href="#" class="privacy-link">자세히 보기</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="submit-btn">문의하기</button>
+                    </form>
+                </div>
+
+                <!-- FAQ -->
+                <div class="faq-section">
+                    <h3>❓ 자주 묻는 질문</h3>
+                    <div class="faq-categories">
+                        <button class="faq-category-btn active" data-category="all">전체</button>
+                        <button class="faq-category-btn" data-category="order">주문/배송</button>
+                        <button class="faq-category-btn" data-category="product">상품</button>
+                        <button class="faq-category-btn" data-category="subscription">구독</button>
+                        <button class="faq-category-btn" data-category="refund">교환/환불</button>
+                    </div>
+                    
+                    <div class="faq-list">
+                        <div class="faq-item" data-category="order">
+                            <div class="faq-question">주문 후 언제 배송되나요?</div>
+                            <div class="faq-answer">주문 완료 후 1-2일 내에 발송되며, 배송은 2-3일 정도 소요됩니다. 제주도 및 도서산간 지역은 추가 1-2일이 소요될 수 있습니다.</div>
+                        </div>
+                        
+                        <div class="faq-item" data-category="product">
+                            <div class="faq-question">상품의 유통기한은 어떻게 되나요?</div>
+                            <div class="faq-answer">모든 상품은 유통기한이 충분히 남은 신선한 상품으로 발송됩니다. 상품별 유통기한은 상품 상세페이지에서 확인하실 수 있습니다.</div>
+                        </div>
+                        
+                        <div class="faq-item" data-category="subscription">
+                            <div class="faq-question">구독 서비스는 언제든 해지할 수 있나요?</div>
+                            <div class="faq-answer">네, 언제든지 마이페이지에서 구독을 해지하실 수 있습니다. 해지 시 다음 배송분부터 중단됩니다.</div>
+                        </div>
+                        
+                        <div class="faq-item" data-category="refund">
+                            <div class="faq-question">교환/환불은 어떻게 하나요?</div>
+                            <div class="faq-answer">상품 수령 후 7일 이내에 고객센터로 연락주시면 교환/환불 처리해드립니다. 단, 신선식품의 경우 고객 변심에 의한 교환/환불은 어려울 수 있습니다.</div>
+                        </div>
+                        
+                        <div class="faq-item" data-category="order">
+                            <div class="faq-question">배송비는 얼마인가요?</div>
+                            <div class="faq-answer">3만원 이상 구매 시 무료배송이며, 3만원 미만 시 배송비 2,500원이 부과됩니다. 구독 서비스는 항상 무료배송입니다.</div>
+                        </div>
+                        
+                        <div class="faq-item" data-category="product">
+                            <div class="faq-question">상품 보관 방법을 알고 싶어요.</div>
+                            <div class="faq-answer">각 상품마다 권장 보관 방법이 다릅니다. 상품과 함께 동봉된 안내서를 참고하시거나, 상품 상세페이지에서 확인하실 수 있습니다.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 운영시간 -->
+                <div class="business-hours">
+                    <h3>🕐 운영시간</h3>
+                    <div class="hours-info">
+                        <div class="hours-item">
+                            <strong>고객센터</strong>
+                            <p>평일 09:00 - 18:00 (점심시간 12:00-13:00)</p>
+                            <p>토요일 09:00 - 15:00</p>
+                            <p>일요일, 공휴일 휴무</p>
+                        </div>
+                        <div class="hours-item">
+                            <strong>온라인 문의</strong>
+                            <p>24시간 접수 가능</p>
+                            <p>영업일 기준 24시간 내 답변</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        .contact-info {
+            margin-bottom: 5rem;
+        }
+
+        .contact-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .contact-method {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .contact-method:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .contact-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-method h4 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #000;
+        }
+
+        .contact-detail {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-time {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .contact-form-section {
+            margin-bottom: 5rem;
+        }
+
+        .contact-form-section h3 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #000;
+            text-align: center;
+        }
+
+        .contact-form {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group small {
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: block;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+
+        .privacy-link {
+            color: #667eea;
+            text-decoration: underline;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #333;
+        }
+
+        .faq-section {
+            margin-bottom: 5rem;
+        }
+
+        .faq-section h3 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #000;
+            text-align: center;
+        }
+
+        .faq-categories {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .faq-category-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #ddd;
+            background: white;
+            color: #666;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .faq-category-btn.active,
+        .faq-category-btn:hover {
+            background: #000;
+            color: white;
+            border-color: #000;
+        }
+
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .faq-question:hover {
+            background: #e9ecef;
+        }
+
+        .faq-question::after {
+            content: '+';
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-question::after {
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .faq-answer {
+            padding: 1.5rem;
+            color: #666;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        .business-hours {
+            text-align: center;
+        }
+
+        .business-hours h3 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #000;
+        }
+
+        .hours-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .hours-item {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .hours-item strong {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #000;
+        }
+
+        .hours-item p {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .contact-form {
+                padding: 2rem;
+            }
+        }
+    </style>
+
+    <script>
+        // 문의 폼 제출
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            
+            // 간단한 유효성 검사
+            if (!data.privacy) {
+                alert('개인정보 수집 및 이용에 동의해주세요.');
+                return;
+            }
+            
+            alert('문의가 성공적으로 접수되었습니다. 빠른 시일 내에 답변드리겠습니다.');
+            this.reset();
+        });
+
+        // FAQ 카테고리 필터
+        document.querySelectorAll('.faq-category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 활성 버튼 변경
+                document.querySelectorAll('.faq-category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 필터링
+                const category = this.dataset.category;
+                const faqs = document.querySelectorAll('.faq-item');
+                
+                faqs.forEach(faq => {
+                    if (category === 'all' || faq.dataset.category === category) {
+                        faq.style.display = 'block';
+                    } else {
+                        faq.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // FAQ 아코디언
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', function() {
+                const faqItem = this.closest('.faq-item');
+                const isActive = faqItem.classList.contains('active');
+                
+                // 모든 FAQ 닫기
+                document.querySelectorAll('.faq-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // 클릭한 FAQ만 열기 (토글)
+                if (!isActive) {
+                    faqItem.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

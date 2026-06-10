@@ -1,0 +1,221 @@
+/* ============================================
+   home.css — 홈페이지(index.html) 전용 스타일
+============================================ */
+
+
+/* ============================================
+   광고 배너 슬라이더
+============================================ */
+.banner-section {
+    position: relative;
+    overflow: hidden;
+    height: 480px;
+    background: #111;
+}
+
+.banner-track {
+    display: flex;
+    height: 100%;
+    transition: transform .55s cubic-bezier(.4,0,.2,1);
+}
+
+.banner-slide {
+    min-width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 calc((100% - 1200px) / 2 + 24px);
+    position: relative;
+    overflow: hidden;
+}
+
+.banner-content {
+    position: relative;
+    z-index: 2;
+    max-width: 500px;
+}
+
+.banner-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #aaa;
+    border: 1px solid #555;
+    padding: 4px 10px;
+    margin-bottom: 20px;
+}
+
+.banner-content h2 {
+    font-size: 48px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+}
+
+.banner-content p {
+    font-size: 15px;
+    color: #aaa;
+    margin-bottom: 32px;
+    line-height: 1.7;
+}
+
+.banner-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 28px;
+    background: #fff;
+    color: #000;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: none;
+    transition: background .2s, color .2s;
+}
+.banner-btn:hover { background: #ddd; }
+
+/* 배너 장식 텍스트 */
+.banner-deco {
+    position: absolute;
+    right: calc((100% - 1200px) / 2 + 24px);
+    font-size: 160px;
+    font-weight: 900;
+    color: rgba(255,255,255,.04);
+    letter-spacing: -5px;
+    user-select: none;
+    white-space: nowrap;
+}
+
+/* 이전/다음 화살표 버튼 */
+.banner-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.2);
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: background .2s;
+    line-height: 1;
+}
+.banner-arrow:hover { background: rgba(255,255,255,.25); }
+.banner-arrow.prev { left: 24px; }
+.banner-arrow.next { right: 24px; }
+
+/* 인디케이터 점 */
+.banner-dots {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.35);
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+.dot.active {
+    background: #fff;
+    transform: scale(1.3);
+}
+
+
+/* ============================================
+   인기 상품 섹션
+============================================ */
+.popular-section {
+    background: #fff;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 1100px) {
+    .products-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 760px) {
+    .products-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}
+
+
+/* ============================================
+   지역별 바로가기 섹션
+============================================ */
+.region-section {
+    background: #f7f7f7;
+}
+
+.region-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+}
+
+.region-card {
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+    text-decoration: none;
+    color: #111;
+}
+
+.region-card:hover {
+    border-color: #000;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.1);
+}
+
+.region-emoji {
+    font-size: 36px;
+}
+
+.region-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.region-count {
+    font-size: 12px;
+    color: #999;
+}
+
+@media (max-width: 900px) {
+    .region-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 640px) {
+    .region-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .region-emoji { font-size: 28px; }
+    .region-name { font-size: 13px; }
+
+    .banner-section { height: 300px; }
+    .banner-content h2 { font-size: 30px; }
+    .banner-deco { display: none; }
+    .banner-slide { padding: 0 20px; }
+}

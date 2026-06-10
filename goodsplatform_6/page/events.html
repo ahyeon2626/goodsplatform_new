@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이벤트 - 지역굿즈</title>
+    <!-- 분할된 CSS 파일들 -->
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/search.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-left">
+                <a href="../index.html" class="logo">🏠 지역굿즈</a>
+                <nav class="nav">
+                    <a href="products.html" class="nav-link">상품</a>
+                    <a href="best-products.html" class="nav-link">베스트 상품</a>
+                    <a href="events.html" class="nav-link">이벤트</a>
+                    <a href="subscribe.html" class="nav-link">구독하기</a>
+                    <a href="contact.html" class="nav-link">문의</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="auth" id="authSection">
+                    <a href="login.html" class="btn-login">로그인</a>
+                    <a href="signup.html" class="btn-signup">회원가입</a>
+                </div>
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <span class="user-nickname" id="userNickname">사용자님</span>
+                    <a href="wishlist.html" class="user-link">❤️ 관심상품</a>
+                    <a href="cart.html" class="user-link">🛒 장바구니</a>
+                    <button class="logout-btn" onclick="logout()">로그아웃</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="categories">
+            <div class="container">
+                <h2 class="section-title">🎉 진행중인 이벤트</h2>
+                
+                <!-- 메인 이벤트 배너 -->
+                <div class="main-event-banner">
+                    <div class="event-banner">
+                        <div class="banner-content">
+                            <h3>🌟 신규 회원 가입 이벤트</h3>
+                            <p>지금 가입하면 첫 주문 시 20% 할인!</p>
+                            <div class="event-period">이벤트 기간: 2024.01.01 ~ 2024.01.31</div>
+                            <button class="event-btn">지금 가입하기</button>
+                        </div>
+                        <div class="banner-image">
+                            <img src="https://via.placeholder.com/400x300?text=신규회원+이벤트" alt="신규회원 이벤트">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 이벤트 카테고리 -->
+                <div class="event-categories">
+                    <button class="event-category-btn active" data-category="all">전체</button>
+                    <button class="event-category-btn" data-category="discount">할인</button>
+                    <button class="event-category-btn" data-category="gift">사은품</button>
+                    <button class="event-category-btn" data-category="seasonal">시즌</button>
+                    <button class="event-category-btn" data-category="region">지역특가</button>
+                </div>
+
+                <!-- 랜덤박스 이벤트 섹션 -->
+                <div class="random-box-section">
+                    <h3>🎲 럭키박스 이벤트</h3>
+                    <p>매일 1회 참여 가능! 꽝 없는 100% 당첨 보장!</p>
+                    
+                    <div class="random-games">
+                        <!-- 룰렛 게임 -->
+                        <div class="game-container">
+                            <h4>🎯 럭키 룰렛</h4>
+                            <div class="roulette-container">
+                                <div class="roulette-wheel" id="roulette">
+                                    <div class="roulette-section" data-prize="5% 할인쿠폰">5% 할인</div>
+                                    <div class="roulette-section" data-prize="10% 할인쿠폰">10% 할인</div>
+                                    <div class="roulette-section" data-prize="15% 할인쿠폰">15% 할인</div>
+                                    <div class="roulette-section" data-prize="20% 할인쿠폰">20% 할인</div>
+                                    <div class="roulette-section" data-prize="무료배송쿠폰">무료배송</div>
+                                    <div class="roulette-section" data-prize="지역특산품 샘플">특산품 샘플</div>
+                                    <div class="roulette-section" data-prize="3000원 적립금">3000원 적립</div>
+                                    <div class="roulette-section" data-prize="5000원 적립금">5000원 적립</div>
+                                </div>
+                                <div class="roulette-pointer"></div>
+                            </div>
+                            <button class="spin-btn" id="spinBtn">룰렛 돌리기!</button>
+                        </div>
+
+                        <!-- 랜덤박스 게임 -->
+                        <div class="game-container">
+                            <h4>📦 미스터리 박스</h4>
+                            <div class="mystery-boxes">
+                                <div class="mystery-box" data-prize="1000원 적립금">
+                                    <div class="box-front">?</div>
+                                    <div class="box-back">1000원<br>적립금</div>
+                                </div>
+                                <div class="mystery-box" data-prize="2000원 적립금">
+                                    <div class="box-front">?</div>
+                                    <div class="box-back">2000원<br>적립금</div>
+                                </div>
+                                <div class="mystery-box" data-prize="5% 할인쿠폰">
+                                    <div class="box-front">?</div>
+                                    <div class="box-back">5%<br>할인쿠폰</div>
+                                </div>
+                                <div class="mystery-box" data-prize="10% 할인쿠폰">
+                                    <div class="box-front">?</div>
+                                    <div class="box-back">10%<br>할인쿠폰</div>
+                                </div>
+                                <div class="mystery-box" data-prize="무료배송쿠폰">
+                                    <div class="box-front">?</div>
+                                    <div class="box-back">무료배송<br>쿠폰</div>
+                                </div>
+                                <div class="mystery-box" data-prize="지역특산품 샘플">
+                                    <div class="box-front">?</div>
+                                    <div class="box-back">특산품<br>샘플</div>
+                                </div>
+                            </div>
+                            <button class="mystery-btn" id="mysteryBtn">박스 선택하기!</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 이벤트 그리드 -->
+                <div class="category-grid">
+                    <div class="category-card" data-category="discount">
+                        <div class="event-status ongoing">진행중</div>
+                        <img src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=350&h=250&fit=crop&crop=center" alt="경북 사과 할인" class="product-image">
+                        <div class="product-info">
+                            <h4>겨울 특산품 대할인</h4>
+                            <p class="product-region">2024.01.01 ~ 2024.02.29</p>
+                            <div class="product-price">
+                                <span class="product-discount">최대 40% 할인</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="gift">
+                        <div class="event-status ongoing">진행중</div>
+                        <img src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=350&h=250&fit=crop&crop=center" alt="전남 김 체험" class="product-image">
+                        <div class="product-info">
+                            <h4>5만원 이상 구매 시 사은품 증정</h4>
+                            <p class="product-region">2024.01.15 ~ 2024.03.15</p>
+                            <div class="product-price">
+                                <span class="product-discount">🎁 특산품 미니세트</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="region">
+                        <div class="event-status ongoing">진행중</div>
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=350&h=250&fit=crop&crop=center" alt="제주 배송비 무료" class="product-image">
+                        <div class="product-info">
+                            <h4>제주도 특산품 위크</h4>
+                            <p class="product-region">2024.01.22 ~ 2024.01.28</p>
+                            <div class="product-price">
+                                <span class="product-discount">제주 특산품 25% 할인</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="discount">
+                        <div class="event-status upcoming">예정</div>
+                        <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=350&h=250&fit=crop&crop=center" alt="봄맞이 이벤트" class="product-image">
+                        <div class="product-info">
+                            <h4>봄맞이 새싹 이벤트</h4>
+                            <p class="product-region">2024.03.01 ~ 2024.04.30</p>
+                            <div class="product-price">
+                                <span class="product-discount">봄나물 35% 할인</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="event-card" data-category="gift">
+                        <div class="event-status ended">종료</div>
+                        <img src="https://via.placeholder.com/350x200?text=신년+이벤트" alt="신년 이벤트" class="event-image">
+                        <div class="event-info">
+                            <h4>신년 감사 이벤트</h4>
+                            <p class="event-description">새해를 맞아 고객님들께 감사의 마음을 전합니다.</p>
+                            <div class="event-period">2023.12.25 ~ 2024.01.07</div>
+                            <div class="event-gift">🎊 추첨을 통한 선물 증정</div>
+                            <button class="event-participate-btn disabled">종료됨</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 이벤트 참여 방법 -->
+                <div class="event-guide">
+                    <h3>📋 이벤트 참여 방법</h3>
+                    <div class="guide-steps">
+                        <div class="guide-step">
+                            <div class="step-number">1</div>
+                            <h4>회원가입</h4>
+                            <p>지역굿즈 회원으로 가입하세요</p>
+                        </div>
+                        <div class="guide-step">
+                            <div class="step-number">2</div>
+                            <h4>이벤트 참여</h4>
+                            <p>원하는 이벤트의 참여하기 버튼을 클릭하세요</p>
+                        </div>
+                        <div class="guide-step">
+                            <div class="step-number">3</div>
+                            <h4>혜택 적용</h4>
+                            <p>주문 시 자동으로 할인이 적용됩니다</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        .main-event-banner {
+            margin-bottom: 4rem;
+        }
+
+        /* 랜덤박스 이벤트 스타일 */
+        .random-box-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 3rem 0;
+            text-align: center;
+            color: white;
+        }
+
+        .random-box-section h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .random-box-section p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .random-games {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .game-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-container h4 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* 룰렛 스타일 */
+        .roulette-container {
+            position: relative;
+            margin: 2rem auto;
+        }
+
+        .roulette-wheel {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+            border: 5px solid #fff;
+            overflow: hidden;
+            transition: transform 3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .roulette-section {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .roulette-section:nth-child(1) { background: #ff6b6b; transform: rotate(0deg); }
+        .roulette-section:nth-child(2) { background: #4ecdc4; transform: rotate(45deg); }
+        .roulette-section:nth-child(3) { background: #45b7d1; transform: rotate(90deg); }
+        .roulette-section:nth-child(4) { background: #f9ca24; transform: rotate(135deg); }
+        .roulette-section:nth-child(5) { background: #f0932b; transform: rotate(180deg); }
+        .roulette-section:nth-child(6) { background: #eb4d4b; transform: rotate(225deg); }
+        .roulette-section:nth-child(7) { background: #6c5ce7; transform: rotate(270deg); }
+        .roulette-section:nth-child(8) { background: #a29bfe; transform: rotate(315deg); }
+
+        .roulette-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 20px solid #fff;
+            z-index: 10;
+        }
+
+        /* 미스터리 박스 스타일 */
+        .mystery-boxes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .mystery-box {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            cursor: pointer;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        .mystery-box:hover {
+            transform: scale(1.1);
+        }
+
+        .box-front, .box-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: transform 0.6s;
+        }
+
+        .box-front {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            color: #2d3436;
+            font-size: 2rem;
+        }
+
+        .box-back {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+            font-size: 0.8rem;
+            text-align: center;
+            transform: rotateY(180deg);
+        }
+
+        .mystery-box.flipped .box-front {
+            transform: rotateY(180deg);
+        }
+
+        .mystery-box.flipped .box-back {
+            transform: rotateY(0deg);
+        }
+
+        /* 버튼 스타일 */
+        .spin-btn, .mystery-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .spin-btn:hover, .mystery-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .spin-btn:disabled, .mystery-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .random-games {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .roulette-wheel {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .mystery-boxes {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .event-banner {
+            background: #93c5fd;
+            border-radius: 0px;
+            padding: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .banner-content h3 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 800;
+        }
+
+        .banner-content p {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .event-period {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .event-btn {
+            padding: 1rem 2rem;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .event-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .banner-image img {
+            width: 400px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .event-categories {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .event-category-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #ddd;
+            background: white;
+            color: #666;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .event-category-btn.active,
+        .event-category-btn:hover {
+            background: #000;
+            color: white;
+            border-color: #000;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .event-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .event-status.ongoing {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .event-status.upcoming {
+            background: #FF9800;
+            color: white;
+        }
+
+        .event-status.ended {
+            background: #9E9E9E;
+            color: white;
+        }
+
+        .event-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .event-info {
+            padding: 1.5rem;
+        }
+
+        .event-info h4 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            color: #000;
+        }
+
+        .event-description {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .event-discount,
+        .event-gift {
+            background: #ff6b35;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .event-gift {
+            background: #4CAF50;
+        }
+
+        .event-participate-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .event-participate-btn:hover:not(.disabled) {
+            background: #333;
+        }
+
+        .event-participate-btn.disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .event-guide {
+            margin-top: 5rem;
+            text-align: center;
+        }
+
+        .event-guide h3 {
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: #000;
+        }
+
+        .guide-steps {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .guide-step {
+            max-width: 200px;
+            text-align: center;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+        }
+
+        .guide-step h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #000;
+        }
+
+        .guide-step p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .event-banner {
+                flex-direction: column;
+                text-align: center;
+                padding: 2rem;
+            }
+
+            .banner-content h3 {
+                font-size: 2rem;
+            }
+
+            .banner-image img {
+                width: 100%;
+                max-width: 300px;
+                height: 200px;
+            }
+
+            .guide-steps {
+                flex-direction: column;
+                align-items: center;
+                gap: 2rem;
+            }
+        }
+    </style>
+
+    <script>
+        // 이벤트 카테고리 필터
+        document.querySelectorAll('.event-category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 활성 버튼 변경
+                document.querySelectorAll('.event-category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 필터링
+                const category = this.dataset.category;
+                const events = document.querySelectorAll('.event-card');
+                
+                events.forEach(event => {
+                    if (category === 'all' || event.dataset.category === category) {
+                        event.style.display = 'block';
+                    } else {
+                        event.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // 이벤트 참여 버튼
+        document.querySelectorAll('.event-participate-btn:not(.disabled)').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const eventTitle = this.closest('.event-card').querySelector('h4').textContent;
+                alert(`"${eventTitle}" 이벤트에 참여하셨습니다!`);
+            });
+        });
+
+        // 메인 이벤트 버튼
+        document.querySelector('.event-btn').addEventListener('click', function() {
+            window.location.href = 'signup.html';
+        });
+        // 하루 한번 참여 체크 함수
+        function getTodayKey() {
+            return new Date().toDateString();
+        }
+
+        function hasPlayedToday(gameType) {
+            const today = getTodayKey();
+            const lastPlayed = localStorage.getItem(`${gameType}_lastPlayed`);
+            return lastPlayed === today;
+        }
+
+        function setPlayedToday(gameType) {
+            const today = getTodayKey();
+            localStorage.setItem(`${gameType}_lastPlayed`, today);
+        }
+
+        function getTimeUntilMidnight() {
+            const now = new Date();
+            const midnight = new Date();
+            midnight.setHours(24, 0, 0, 0);
+            const diff = midnight - now;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            return `${hours}시간 ${minutes}분`;
+        }
+
+        // 룰렛 게임 기능
+        let isSpinning = false;
+        const spinBtn = document.getElementById('spinBtn');
+        const roulette = document.getElementById('roulette');
+        const prizes = [
+            '5% 할인쿠폰', '10% 할인쿠폰', '15% 할인쿠폰', '20% 할인쿠폰',
+            '무료배송쿠폰', '지역특산품 샘플', '3000원 적립금', '5000원 적립금'
+        ];
+
+        // 페이지 로드 시 룰렛 상태 확인
+        if (hasPlayedToday('roulette')) {
+            spinBtn.disabled = true;
+            spinBtn.textContent = `내일 다시 참여 가능 (${getTimeUntilMidnight()} 후)`;
+            spinBtn.style.opacity = '0.5';
+        }
+
+        spinBtn.addEventListener('click', function() {
+            if (isSpinning || hasPlayedToday('roulette')) return;
+            
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.textContent = '돌리는 중...';
+            
+            // 랜덤 회전 각도 (최소 5바퀴 + 랜덤)
+            const randomDegree = Math.floor(Math.random() * 360) + 1800;
+            roulette.style.transform = `rotate(${randomDegree}deg)`;
+            
+            setTimeout(() => {
+                const finalDegree = randomDegree % 360;
+                const prizeIndex = Math.floor((360 - finalDegree + 22.5) / 45) % 8;
+                const wonPrize = prizes[prizeIndex];
+                
+                alert(`🎉 축하합니다! ${wonPrize}에 당첨되었습니다!`);
+                
+                // 오늘 참여 기록
+                setPlayedToday('roulette');
+                
+                isSpinning = false;
+                spinBtn.textContent = `내일 다시 참여 가능 (${getTimeUntilMidnight()} 후)`;
+                spinBtn.style.opacity = '0.5';
+            }, 3000);
+        });
+
+        // 미스터리 박스 게임 기능
+        let mysteryGameActive = false;
+        const mysteryBtn = document.getElementById('mysteryBtn');
+        const mysteryBoxes = document.querySelectorAll('.mystery-box');
+
+        // 페이지 로드 시 미스터리 박스 상태 확인
+        if (hasPlayedToday('mysterybox')) {
+            mysteryBtn.disabled = true;
+            mysteryBtn.textContent = `내일 다시 참여 가능 (${getTimeUntilMidnight()} 후)`;
+            mysteryBtn.style.opacity = '0.5';
+        }
+
+        mysteryBtn.addEventListener('click', function() {
+            if (mysteryGameActive || hasPlayedToday('mysterybox')) return;
+            
+            mysteryGameActive = true;
+            mysteryBtn.disabled = true;
+            mysteryBtn.textContent = '박스를 선택하세요!';
+            
+            // 박스 클릭 이벤트 활성화
+            mysteryBoxes.forEach(box => {
+                box.addEventListener('click', handleBoxClick);
+                box.style.cursor = 'pointer';
+                box.style.opacity = '1';
+            });
+        });
+
+        function handleBoxClick(event) {
+            if (!mysteryGameActive) return;
+            
+            const clickedBox = event.currentTarget;
+            const prize = clickedBox.dataset.prize;
+            
+            // 클릭된 박스 뒤집기
+            clickedBox.classList.add('flipped');
+            
+            // 다른 박스들 비활성화
+            mysteryBoxes.forEach(box => {
+                if (box !== clickedBox) {
+                    box.style.opacity = '0.3';
+                    box.style.cursor = 'default';
+                }
+                box.removeEventListener('click', handleBoxClick);
+            });
+            
+            setTimeout(() => {
+                alert(`🎁 축하합니다! ${prize}에 당첨되었습니다!`);
+                
+                // 오늘 참여 기록
+                setPlayedToday('mysterybox');
+                
+                // 게임 리셋
+                setTimeout(() => {
+                    mysteryBoxes.forEach(box => {
+                        box.classList.remove('flipped');
+                        box.style.opacity = '1';
+                        box.style.cursor = 'default';
+                    });
+                    
+                    mysteryGameActive = false;
+                    mysteryBtn.textContent = `내일 다시 참여 가능 (${getTimeUntilMidnight()} 후)`;
+                    mysteryBtn.style.opacity = '0.5';
+                }, 2000);
+            }, 600);
+        }
+        
+        // 로그인 상태 관리
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userNickname = localStorage.getItem('userNickname') || '사용자';
+            
+            if (isLoggedIn) {
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('userMenu').style.display = 'flex';
+                document.getElementById('userNickname').textContent = userNickname + '님';
+            } else {
+                document.getElementById('authSection').style.display = 'flex';
+                document.getElementById('userMenu').style.display = 'none';
+            }
+        }
+        
+        // 로그아웃 함수
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userNickname');
+            checkLoginStatus();
+            alert('로그아웃되었습니다.');
+        }
+        
+        // 페이지 로드 시 로그인 상태 확인
+        document.addEventListener('DOMContentLoaded', checkLoginStatus);
+    </script>
+</body>
+</html>

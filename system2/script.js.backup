@@ -1,0 +1,2321 @@
+// 위치 기반 근태 관리 시스템
+let employees = [];
+let attendanceRecords = [];
+let schoolLocation = { lat: 36.35466966999793, lng: 127.42084980011032, radius: 500 };
+let currentLocation = null;
+let currentEmployee = null;
+let isOnlineMode = false; // 서버 연결 상태
+
+// DOM 요소들
+const loginPanel = document.getElementById('loginPanel');
+const mainHeader = document.getElementById('mainHeader');
+const currentRole = document.getElementById('currentRole');
+const logoutBtn = document.getElementById('logoutBtn');
+const adminLoginBtn = document.getElementById('adminLoginBtn');
+const employeeLoginBtn = document.getElementById('employeeLoginBtn');
+// const settingsLoginBtn = document.getElementById('settingsLoginBtn'); // 제거됨
+const adminPanel = document.getElementById('adminPanel');
+const employeePanel = document.getElementById('employeePanel');
+const settingsPanel = document.getElementById('settingsPanel');
+const myPagePanel = document.getElementById('myPagePanel');
+
+// 관리자 인증 모달 요소들
+const adminAuthModal = document.getElementById('adminAuthModal');
+const closeAuthModal = document.getElementById('closeAuthModal');
+const adminSetupForm = document.getElementById('adminSetupForm');
+const adminLoginForm = document.getElementById('adminLoginForm');
+const setupAdminBtn = document.getElementById('setupAdminBtn');
+const loginAdminBtn = document.getElementById('loginAdminBtn');
+const authError = document.getElementById('authError');
+
+// 현재 사용자 역할
+let currentUserRole = null;
+let autoRefreshInterval = null;
+
+// 관리자 패널 요소들
+const employeeIdInput = document.getElementById('employeeId');
+const employeeNameInput = document.getElementById('employeeName');
+const employeeDeptInput = document.getElementById('employeeDept');
+const addEmployeeBtn = document.getElementById('addEmployee');
+const employeeList = document.getElementById('employeeList');
+const filterDate = document.getElementById('filterDate');
+const filterEmployee = document.getElementById('filterEmployee');
+const filterStatus = document.getElementById('filterStatus');
+const filterRecordsBtn = document.getElementById('filterRecords');
+const exportDataBtn = document.getElementById('exportData');
+const recordsTable = document.getElementById('recordsTable');
+
+// 직원 패널 요소들
+const empIdInput = document.getElementById('empId');
+const empNameInput = document.getElementById('empName');
+const verifyEmployeeBtn = document.getElementById('verifyEmployee');
+const attendanceSection = document.getElementById('attendanceSection');
+const checkInBtn = document.getElementById('checkInBtn');
+const checkOutBtn = document.getElementById('checkOutBtn');
+const employeeInfo = document.getElementById('employeeInfo');
+const currentLocationDiv = document.getElementById('currentLocation');
+const myRecords = document.getElementById('myRecords');
+
+// 설정 패널 요소들
+const schoolLatInput = document.getElementById('schoolLat');
+const schoolLngInput = document.getElementById('schoolLng');
+const allowedRadiusInput = document.getElementById('allowedRadius');
+const saveLocationBtn = document.getElementById('saveLocation');
+const getCurrentLocationBtn = document.getElementById('getCurrentLocation');
+const locationStatus = document.getElementById('locationStatus');
+const createTableBtn = document.getElementById('createTable');
+const resetDataBtn = document.getElementById('resetData');
+
+// 상태 메시지
+const statusMessage = document.getElementById('statusMessage');
+
+// 마이페이지 요소들
+const backToAttendanceBtn = document.getElementById('backToAttendance');
+const profileInfo = document.getElementById('profileInfo');
+const firstCheckIn = document.getElementById('firstCheckIn');
+const lastCheckOut = document.getElementById('lastCheckOut');
+const totalWorkTime = document.getElementById('totalWorkTime');
+const currentStatus = document.getElementById('currentStatus');
+const weeklyAttendance = document.getElementById('weeklyAttendance');
+const weeklyAbsent = document.getElementById('weeklyAbsent');
+const weeklyWorkHours = document.getElementById('weeklyWorkHours');
+// 출석률 제거됨
+const recentRecords = document.getElementById('recentRecords');
+const quickLocation = document.getElementById('quickLocation');
+const quickCheckInBtn = document.getElementById('quickCheckIn');
+const quickCheckOutBtn = document.getElementById('quickCheckOut');
+const scheduleGrid = document.getElementById('scheduleGrid');
+
+// 관리자 시간표 요소들
+const scheduleEmployeeSelect = document.getElementById('scheduleEmployeeSelect');
+const scheduleWeekSelect = document.getElementById('scheduleWeekSelect');
+const loadScheduleBtn = document.getElementById('loadSchedule');
+const adminScheduleContainer = document.getElementById('adminScheduleContainer');
+
+// 모바일 터치 이벤트 지원 함수
+function addMobileSupport() {
+    // 터치 이벤트를 클릭 이벤트로 변환
+    const buttons = document.querySelectorAll('button');
+    buttons.forEach(button => {
+        button.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            this.click();
+        }, { passive: false });
+    });
+    
+    // 입력 필드 모바일 최적화
+    const inputs = document.querySelectorAll('input[type="text"]');
+    inputs.forEach(input => {
+        // 모바일에서 입력 필드 포커스 개선
+        input.addEventListener('touchstart', function() {
+            setTimeout(() => {
+                this.focus();
+            }, 100);
+        });
+        
+        // 가상 키보드 대응
+        input.addEventListener('focus', function() {
+            setTimeout(() => {
+                this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+        });
+    });
+}
+
+// 위치 권한 요청 개선
+function requestLocationPermission() {
+    if (!navigator.geolocation) {
+        showStatus('이 기기는 위치 서비스를 지원하지 않습니다.', 'error');
+        return Promise.reject('Geolocation not supported');
+    }
+    
+    return new Promise((resolve, reject) => {
+        // 위치 권한 상태 확인 (가능한 경우)
+        if (navigator.permissions) {
+            navigator.permissions.query({ name: 'geolocation' })
+                .then(result => {
+                    if (result.state === 'denied') {
+                        showStatus('위치 권한이 거부되었습니다. 브라우저 설정에서 위치 권한을 허용해주세요.', 'error');
+                        reject('Permission denied');
+                        return;
+                    }
+                    
+                    // 위치 정보 요청
+                    navigator.geolocation.getCurrentPosition(
+                        position => resolve(position),
+                        error => {
+                            let errorMessage = '위치 정보를 가져올 수 없습니다.';
+                            switch(error.code) {
+                                case error.PERMISSION_DENIED:
+                                    errorMessage = '위치 권한이 거부되었습니다. 브라우저 설정에서 위치 권한을 허용해주세요.';
+                                    break;
+                                case error.POSITION_UNAVAILABLE:
+                                    errorMessage = '위치 정보를 사용할 수 없습니다.';
+                                    break;
+                                case error.TIMEOUT:
+                                    errorMessage = '위치 정보 요청이 시간 초과되었습니다.';
+                                    break;
+                            }
+                            showStatus(errorMessage, 'error');
+                            reject(error);
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 60000
+                        }
+                    );
+                })
+                .catch(() => {
+                    // permissions API가 지원되지 않는 경우 직접 위치 요청
+                    navigator.geolocation.getCurrentPosition(
+                        position => resolve(position),
+                        error => {
+                            showStatus('위치 정보를 가져올 수 없습니다: ' + error.message, 'error');
+                            reject(error);
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 60000
+                        }
+                    );
+                });
+        } else {
+            // permissions API가 지원되지 않는 경우
+            navigator.geolocation.getCurrentPosition(
+                position => resolve(position),
+                error => {
+                    showStatus('위치 정보를 가져올 수 없습니다: ' + error.message, 'error');
+                    reject(error);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        }
+    });
+}
+
+// 데이터 마이그레이션 함수 (department -> dept)
+function migrateEmployeeData(employees) {
+    return employees.map(employee => {
+        if (employee.department && !employee.dept) {
+            return {
+                ...employee,
+                dept: employee.department
+            };
+        }
+        return employee;
+    });
+}
+
+// 데이터 로드 함수
+async function loadInitialData() {
+    try {
+        // 서버에서 데이터 로드 시도
+        const [employeesData, recordsData, locationData] = await Promise.all([
+            apiClient.getEmployees(),
+            apiClient.getAttendanceRecords(),
+            apiClient.getSchoolLocation()
+        ]);
+        
+        employees = migrateEmployeeData(employeesData || []);
+        attendanceRecords = recordsData || [];
+        
+        if (locationData) {
+            schoolLocation = {
+                lat: locationData.latitude,
+                lng: locationData.longitude,
+                radius: locationData.allowed_radius
+            };
+        }
+        
+        isOnlineMode = true;
+        console.log('✅ 온라인 모드: 서버 연결 성공');
+        console.log('📊 로드된 직원 수:', employees.length);
+        console.log('📊 로드된 출퇴근 기록 수:', attendanceRecords.length);
+        showStatus('서버에서 데이터를 불러왔습니다.', 'success');
+        
+    } catch (error) {
+        console.error('서버 데이터 로드 실패:', error);
+        
+        // localStorage에서 데이터 로드
+        const localEmployees = JSON.parse(localStorage.getItem('employees') || '[]');
+        employees = migrateEmployeeData(localEmployees);
+        attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+        schoolLocation = JSON.parse(localStorage.getItem('schoolLocation') || '{"lat": 36.35466966999793, "lng": 127.42084980011032, "radius": 500}');
+        
+        // 마이그레이션된 데이터를 다시 저장
+        if (localEmployees.length !== employees.length || JSON.stringify(localEmployees) !== JSON.stringify(employees)) {
+            localStorage.setItem('employees', JSON.stringify(employees));
+        }
+        
+        isOnlineMode = false;
+        console.log('❌ 오프라인 모드: localStorage 사용');
+        showStatus('오프라인 모드로 실행됩니다.', 'info');
+    }
+}
+
+// 초기화
+document.addEventListener('DOMContentLoaded', async function() {
+    // 로그인 버튼 이벤트
+    if (adminLoginBtn) {
+        adminLoginBtn.addEventListener('click', showAdminAuth);
+    }
+    if (employeeLoginBtn) {
+        employeeLoginBtn.addEventListener('click', () => login('employee'));
+    }
+    
+    // 관리자 인증 모달 이벤트
+    if (closeAuthModal) {
+        closeAuthModal.addEventListener('click', hideAdminAuth);
+    }
+    if (setupAdminBtn) {
+        setupAdminBtn.addEventListener('click', setupAdmin);
+    }
+    if (loginAdminBtn) {
+        loginAdminBtn.addEventListener('click', authenticateAdmin);
+    }
+    
+    // 모달 외부 클릭 시 닫기
+    if (adminAuthModal) {
+        adminAuthModal.addEventListener('click', (e) => {
+            if (e.target === adminAuthModal) {
+                hideAdminAuth();
+            }
+        });
+    }
+    
+    // 로그아웃 버튼 이벤트
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', logout);
+    }
+    
+    // 관리자 패널 이벤트
+    if (addEmployeeBtn) {
+        addEmployeeBtn.addEventListener('click', addEmployee);
+    }
+    if (filterRecordsBtn) {
+        filterRecordsBtn.addEventListener('click', filterRecords);
+    }
+    const refreshRecordsBtn = document.getElementById('refreshRecords');
+    if (refreshRecordsBtn) {
+        refreshRecordsBtn.addEventListener('click', async () => {
+            console.log('🔄 수동 새로고침 요청');
+            await displayRecords();
+            updateStats();
+            showStatus('출퇴근 기록이 새로고침되었습니다.', 'success');
+        });
+    }
+    if (exportDataBtn) {
+        exportDataBtn.addEventListener('click', exportToCSV);
+    }
+    
+    // 직원 패널 이벤트
+    if (verifyEmployeeBtn) {
+        verifyEmployeeBtn.addEventListener('click', verifyEmployee);
+    }
+    if (checkInBtn) {
+        checkInBtn.addEventListener('click', () => checkAttendance('출근'));
+    }
+    if (checkOutBtn) {
+        checkOutBtn.addEventListener('click', () => checkAttendance('퇴근'));
+    }
+    
+    // 설정 패널 이벤트 (관리자 패널에 통합됨)
+    const getCurrentLocationBtn = document.getElementById('getCurrentLocation');
+    const saveLocationBtn = document.getElementById('saveLocation');
+    const clearAllDataBtn = document.getElementById('clearAllData');
+    
+    if (getCurrentLocationBtn) {
+        getCurrentLocationBtn.addEventListener('click', getCurrentLocation);
+    }
+    if (saveLocationBtn) {
+        saveLocationBtn.addEventListener('click', saveSchoolLocation);
+    }
+    if (clearAllDataBtn) {
+        clearAllDataBtn.addEventListener('click', clearAllData);
+    }
+    
+    // 관리자 시간표 이벤트
+    if (loadScheduleBtn) {
+        loadScheduleBtn.addEventListener('click', loadAdminSchedule);
+    }
+    
+    // 마이페이지 이벤트는 showMyPage 함수에서 동적으로 추가
+    
+    // 데이터 로드
+    await loadInitialData();
+    
+    // 모바일 지원 초기화
+    addMobileSupport();
+    
+    // 초기 설정 - 로그인 화면만 표시
+    // 관리자 관련 함수들은 로그인 후에만 실행
+});
+
+// 관리자 인증 관련 함수들
+function showAdminAuth() {
+    const adminData = localStorage.getItem('adminData');
+    
+    if (!adminData) {
+        // 관리자 계정이 없으면 설정 화면 표시
+        adminSetupForm.style.display = 'block';
+        adminLoginForm.style.display = 'none';
+    } else {
+        // 관리자 계정이 있으면 로그인 화면 표시
+        adminSetupForm.style.display = 'none';
+        adminLoginForm.style.display = 'block';
+    }
+    
+    adminAuthModal.style.display = 'flex';
+    clearAuthError();
+}
+
+function hideAdminAuth() {
+    adminAuthModal.style.display = 'none';
+    clearAuthInputs();
+    clearAuthError();
+}
+
+function clearAuthInputs() {
+    const inputs = adminAuthModal.querySelectorAll('input');
+    inputs.forEach(input => input.value = '');
+}
+
+function clearAuthError() {
+    if (authError) {
+        authError.style.display = 'none';
+        authError.textContent = '';
+    }
+}
+
+function showAuthError(message) {
+    if (authError) {
+        authError.textContent = message;
+        authError.style.display = 'block';
+    }
+}
+
+function setupAdmin() {
+    const adminId = document.getElementById('setupAdminId').value.trim();
+    const password = document.getElementById('setupAdminPassword').value;
+    const confirmPassword = document.getElementById('confirmAdminPassword').value;
+    
+    if (!adminId || !password || !confirmPassword) {
+        showAuthError('모든 필드를 입력해주세요.');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        showAuthError('비밀번호가 일치하지 않습니다.');
+        return;
+    }
+    
+    if (password.length < 4) {
+        showAuthError('비밀번호는 최소 4자 이상이어야 합니다.');
+        return;
+    }
+    
+    // 관리자 정보 저장 (실제 환경에서는 해시화 필요)
+    const adminData = {
+        id: adminId,
+        password: password,
+        createdAt: new Date().toISOString()
+    };
+    
+    localStorage.setItem('adminData', JSON.stringify(adminData));
+    hideAdminAuth();
+    login('admin');
+}
+
+function authenticateAdmin() {
+    const adminId = document.getElementById('adminId').value.trim();
+    const password = document.getElementById('adminPassword').value;
+    
+    if (!adminId || !password) {
+        showAuthError('ID와 비밀번호를 입력해주세요.');
+        return;
+    }
+    
+    const adminData = JSON.parse(localStorage.getItem('adminData'));
+    
+    if (!adminData || adminData.id !== adminId || adminData.password !== password) {
+        showAuthError('ID 또는 비밀번호가 올바르지 않습니다.');
+        return;
+    }
+    
+    hideAdminAuth();
+    login('admin');
+}
+
+// 로그인 처리
+async function login(role) {
+    currentUserRole = role;
+    loginPanel.style.display = 'none';
+    mainHeader.style.display = 'flex';
+    
+    // 역할에 따른 패널 표시
+    if (role === 'admin') {
+        currentRole.textContent = '👨‍💼 관리자';
+        currentRole.style.background = '#007bff';
+        adminPanel.style.display = 'block';
+        employeePanel.style.display = 'none';
+        settingsPanel.style.display = 'none';
+        updateStats();
+        displayEmployeeList();
+        await displayRecords();
+        updateEmployeeFilter(); // 직원 필터 및 시간표용 드롭다운 업데이트
+        loadSchoolLocation();
+        
+        // 관리자 화면 자동 새로고침 시작 (30초마다)
+        startAutoRefresh();
+    } else if (role === 'employee') {
+        currentRole.textContent = '👤 직원';
+        currentRole.style.background = '#28a745';
+        adminPanel.style.display = 'none';
+        employeePanel.style.display = 'block';
+        settingsPanel.style.display = 'none';
+        getUserLocation();
+        displayMyRecords();
+    }
+}
+
+// 로그아웃 처리
+function logout() {
+    currentUserRole = null;
+    currentEmployee = null;
+    
+    // 자동 새로고침 중지
+    stopAutoRefresh();
+    
+    loginPanel.style.display = 'block';
+    mainHeader.style.display = 'none';
+    adminPanel.style.display = 'none';
+    employeePanel.style.display = 'none';
+    settingsPanel.style.display = 'none';
+    myPagePanel.style.display = 'none';
+    showStatus('로그아웃되었습니다.', 'success');
+}
+
+// 자동 새로고침 시작
+function startAutoRefresh() {
+    // 기존 인터벌이 있으면 먼저 정리
+    stopAutoRefresh();
+    
+    console.log('🔄 관리자 화면 자동 새로고침 시작 (30초 간격)');
+    autoRefreshInterval = setInterval(async () => {
+        if (currentUserRole === 'admin' && isOnlineMode) {
+            console.log('🔄 자동 새로고침 실행 중...');
+            try {
+                await displayRecords();
+                updateStats();
+                console.log('✅ 자동 새로고침 완료');
+            } catch (error) {
+                console.error('❌ 자동 새로고침 실패:', error);
+            }
+        }
+    }, 30000); // 30초마다
+}
+
+// 자동 새로고침 중지
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+        console.log('🔄 자동 새로고침 중지');
+    }
+}
+
+// 직원 추가
+async function addEmployee() {
+    const id = employeeIdInput.value.trim();
+    const name = employeeNameInput.value.trim();
+    const dept = employeeDeptInput.value.trim();
+    
+    if (!id || !name || !dept) {
+        showStatus('모든 필드를 입력해주세요.', 'error');
+        return;
+    }
+    
+    if (employees.find(emp => emp.id === id)) {
+        showStatus('이미 존재하는 직원 ID입니다.', 'error');
+        return;
+    }
+    
+    const employee = { id, name, dept };
+    
+    console.log('🔧 직원 추가 시도:', employee);
+    console.log('🔧 현재 모드:', isOnlineMode ? '온라인' : '오프라인');
+    
+    try {
+        if (isOnlineMode) {
+            console.log('🌐 API를 통해 직원 추가 중...');
+            await apiClient.addEmployee(employee);
+            employees.push({ id, name, dept });
+            console.log('✅ API 직원 추가 성공');
+        } else {
+            console.log('💾 localStorage에 직원 추가 중...');
+            employees.push({ id, name, dept });
+            localStorage.setItem('employees', JSON.stringify(employees));
+            console.log('✅ localStorage 직원 추가 성공');
+        }
+        
+        employeeIdInput.value = '';
+        employeeNameInput.value = '';
+        employeeDeptInput.value = '';
+        
+        updateEmployeeFilter();
+        displayEmployeeList();
+        updateStats();
+        showStatus('직원이 추가되었습니다.', 'success');
+        
+        console.log('📊 현재 직원 수:', employees.length);
+        
+    } catch (error) {
+        console.error('❌ 직원 추가 실패:', error);
+        showStatus('직원 추가에 실패했습니다: ' + error.message, 'error');
+    }
+}
+
+// 직원 삭제
+async function deleteEmployee(id) {
+    if (confirm('정말로 이 직원을 삭제하시겠습니까?')) {
+        try {
+            if (isOnlineMode) {
+                await apiClient.deleteEmployee(id);
+            }
+            
+            employees = employees.filter(emp => emp.id !== id);
+            
+            if (!isOnlineMode) {
+                localStorage.setItem('employees', JSON.stringify(employees));
+            }
+            
+            updateEmployeeFilter();
+            displayEmployeeList();
+            updateStats();
+            showStatus('직원이 삭제되었습니다.', 'success');
+            
+        } catch (error) {
+            showStatus('직원 삭제에 실패했습니다: ' + error.message, 'error');
+        }
+    }
+}
+
+// 직원 목록 표시
+function displayEmployeeList() {
+    employeeList.innerHTML = '';
+    
+    employees.forEach(employee => {
+        const card = document.createElement('div');
+        card.className = 'employee-card';
+        card.innerHTML = `
+            <h4>${employee.name}</h4>
+            <p>ID: ${employee.id}</p>
+            <p>부서: ${employee.dept || employee.department || '부서 미지정'}</p>
+            <button onclick="deleteEmployee('${employee.id}')">삭제</button>
+        `;
+        employeeList.appendChild(card);
+    });
+}
+
+// 직원 확인
+async function verifyEmployee() {
+    const id = empIdInput.value.trim();
+    const name = empNameInput.value.trim();
+    
+    if (!id || !name) {
+        showStatus('직원 ID와 이름을 모두 입력해주세요.', 'error');
+        return;
+    }
+    
+    // 데이터가 로드되지 않았다면 다시 로드 시도
+    if (employees.length === 0) {
+        showStatus('직원 데이터를 불러오는 중...', 'info');
+        try {
+            if (isOnlineMode) {
+                const employeesData = await apiClient.getEmployees();
+                employees = migrateEmployeeData(employeesData || []);
+            } else {
+                const localEmployees = JSON.parse(localStorage.getItem('employees') || '[]');
+                employees = migrateEmployeeData(localEmployees);
+            }
+        } catch (error) {
+            console.error('직원 데이터 로드 실패:', error);
+            const localEmployees = JSON.parse(localStorage.getItem('employees') || '[]');
+            employees = migrateEmployeeData(localEmployees);
+        }
+    }
+    
+    const employee = employees.find(emp => emp.id === id && emp.name === name);
+    if (!employee) {
+        showStatus('존재하지 않는 직원 정보입니다. 관리자에게 문의하세요.', 'error');
+        return;
+    }
+    
+    currentEmployee = employee;
+    attendanceSection.classList.remove('hidden');
+    
+    employeeInfo.innerHTML = `
+        <h4>✅ 직원 확인 완료</h4>
+        <p><strong>이름:</strong> ${employee.name}</p>
+        <p><strong>ID:</strong> ${employee.id}</p>
+        <p><strong>부서:</strong> ${employee.dept || employee.department || '부서 미지정'}</p>
+        <div class="employee-actions">
+            <button id="goToMyPage" class="mypage-btn">📊 마이페이지로 이동</button>
+        </div>
+    `;
+    
+    // 마이페이지 버튼 이벤트 추가
+    const goToMyPageBtn = document.getElementById('goToMyPage');
+    if (goToMyPageBtn) {
+        goToMyPageBtn.addEventListener('click', () => {
+            showMyPage();
+            showStatus(`${employee.name}님, 마이페이지에 오신 것을 환영합니다!`, 'success');
+        });
+    }
+    
+    showStatus('직원 정보가 확인되었습니다.', 'success');
+    displayMyRecords();
+}
+
+// 출퇴근 체크
+async function checkAttendance(type) {
+    if (!currentEmployee) {
+        showStatus('먼저 직원 정보를 확인해주세요.', 'error');
+        return;
+    }
+    
+    if (!currentLocation) {
+        showStatus('위치 정보를 가져오는 중입니다. 잠시 후 다시 시도해주세요.', 'error');
+        return;
+    }
+    
+    const distance = calculateDistance(
+        currentLocation.lat, currentLocation.lng,
+        schoolLocation.lat, schoolLocation.lng
+    );
+    
+    const isInside = distance <= schoolLocation.radius;
+    const status = isInside ? type : '결석';
+    const location = isInside ? '교내' : '교외';
+    
+    // 누적 근무시간 계산
+    const workingHours = calculateWorkingHours(currentEmployee.id, type);
+    
+    const now = new Date();
+    const record = {
+        employeeId: currentEmployee.id,
+        employeeName: currentEmployee.name,
+        date: now.toISOString().split('T')[0],
+        time: now.toTimeString().split(' ')[0], // HH:MM:SS 형식으로 저장
+        status,
+        location,
+        coordinates: `${currentLocation.lat.toFixed(6)}, ${currentLocation.lng.toFixed(6)}`,
+        workingHours
+    };
+    
+    console.log('🔧 출퇴근 기록 저장 시도:', record);
+    console.log('🔧 현재 모드:', isOnlineMode ? '온라인' : '오프라인');
+    
+    try {
+        if (isOnlineMode) {
+            const apiRecord = {
+                employee_id: record.employeeId,
+                employee_name: record.employeeName,
+                date: record.date,
+                time: record.time,
+                status: record.status,
+                location_type: record.location,
+                gps_coordinates: record.coordinates,
+                working_hours: record.workingHours,
+                coordinates: currentLocation ? {
+                    lat: currentLocation.lat,
+                    lng: currentLocation.lng
+                } : null,
+                school_coordinates: {
+                    lat: schoolLocation.lat,
+                    lng: schoolLocation.lng
+                }
+            };
+            
+            console.log('🌐 API를 통해 출퇴근 기록 저장 중...', apiRecord);
+            await apiClient.addAttendanceRecord(apiRecord);
+            console.log('✅ API 출퇴근 기록 저장 성공');
+            
+            // API 성공 시에만 로컬 배열에 추가
+            attendanceRecords.push(record);
+            
+        } else {
+            console.log('💾 localStorage에 출퇴근 기록 저장 중...');
+            attendanceRecords.push(record);
+            localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+            console.log('✅ localStorage 출퇴근 기록 저장 성공');
+        }
+        
+    } catch (error) {
+        console.error('❌ 출퇴근 기록 저장 실패:', error);
+        
+        // API 실패 시 오프라인 모드로 전환하고 localStorage에 저장
+        isOnlineMode = false;
+        attendanceRecords.push(record);
+        localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+        
+        showStatus('서버 연결 실패로 오프라인 모드로 전환되었습니다. 기록은 로컬에 저장됩니다.', 'warning');
+        console.log('⚠️ 오프라인 모드로 전환, 로컬 저장 완료');
+    }
+    
+    if (isInside) {
+        showStatus(`${currentEmployee.name}님 ${type} 처리되었습니다. (거리: ${Math.round(distance)}m)`, 'success');
+    } else {
+        showStatus(`교외 위치로 인해 결석 처리되었습니다. (거리: ${Math.round(distance)}m)`, 'error');
+    }
+    
+    displayMyRecords();
+    updateStats();
+    
+    // 관리자 화면이 열려있다면 실시간 업데이트
+    if (currentUserRole === 'admin') {
+        displayRecords();
+        updateEmployeeFilter();
+    }
+}
+
+// 누적 근무시간 계산
+function calculateWorkingHours(employeeId, currentType) {
+    const today = new Date().toISOString().split('T')[0];
+    const todayRecords = attendanceRecords.filter(record => 
+        record.employeeId === employeeId && record.date === today
+    );
+    
+    let totalMinutes = 0;
+    
+    // 출근/퇴근 쌍으로 근무시간 계산
+    for (let i = 0; i < todayRecords.length; i += 2) {
+        const checkIn = todayRecords[i];
+        const checkOut = todayRecords[i + 1];
+        
+        if (checkIn && checkOut && checkIn.status === '출근' && checkOut.status === '퇴근') {
+            try {
+                // 시간 형식을 24시간 형식으로 변환
+                const checkInTimeStr = convertTo24Hour(checkIn.time);
+                const checkOutTimeStr = convertTo24Hour(checkOut.time);
+                
+                const checkInTime = new Date(`${checkIn.date}T${checkInTimeStr}`);
+                const checkOutTime = new Date(`${checkOut.date}T${checkOutTimeStr}`);
+                
+                // 유효한 날짜인지 확인
+                if (!isNaN(checkInTime.getTime()) && !isNaN(checkOutTime.getTime())) {
+                    const minutes = (checkOutTime - checkInTime) / (1000 * 60);
+                    totalMinutes += Math.max(0, minutes);
+                }
+            } catch (error) {
+                console.error('날짜 파싱 오류:', error);
+            }
+        }
+    }
+    
+    // 현재가 퇴근이면 마지막 출근부터 현재까지 시간 추가
+    if (currentType === '퇴근' && todayRecords.length > 0) {
+        const lastRecord = todayRecords[todayRecords.length - 1];
+        if (lastRecord && lastRecord.status === '출근') {
+            try {
+                // 시간 형식을 24시간 형식으로 변환
+                const timeStr = convertTo24Hour(lastRecord.time);
+                const checkInTime = new Date(`${lastRecord.date}T${timeStr}`);
+                const now = new Date();
+                
+                // 유효한 날짜인지 확인
+                if (!isNaN(checkInTime.getTime())) {
+                    const minutes = (now - checkInTime) / (1000 * 60);
+                    totalMinutes += Math.max(0, minutes);
+                }
+            } catch (error) {
+                console.error('현재 시간 계산 오류:', error);
+            }
+        }
+    }
+    
+    return formatWorkingTime(totalMinutes);
+}
+
+// 시간 형식 변환 함수 (12시간 -> 24시간)
+function convertTo24Hour(timeStr) {
+    // 이미 24시간 형식이면 그대로 반환
+    if (timeStr.includes(':') && !timeStr.includes('오전') && !timeStr.includes('오후')) {
+        return timeStr;
+    }
+    
+    // 한국어 시간 형식 처리 (예: "오후 2:30:45")
+    if (timeStr.includes('오전') || timeStr.includes('오후')) {
+        const isPM = timeStr.includes('오후');
+        const timeOnly = timeStr.replace(/오전|오후/g, '').trim();
+        const [hours, minutes, seconds] = timeOnly.split(':');
+        
+        let hour24 = parseInt(hours);
+        if (isPM && hour24 !== 12) {
+            hour24 += 12;
+        } else if (!isPM && hour24 === 12) {
+            hour24 = 0;
+        }
+        
+        return `${hour24.toString().padStart(2, '0')}:${minutes}:${seconds || '00'}`;
+    }
+    
+    return timeStr;
+}
+
+// 근무시간을 시분 형식으로 변환
+function formatWorkingTime(totalMinutes) {
+    // NaN 체크 및 기본값 설정
+    if (isNaN(totalMinutes) || totalMinutes < 0) {
+        return '0시 0분';
+    }
+    
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = Math.floor(totalMinutes % 60);
+    
+    // NaN 체크
+    if (isNaN(hours) || isNaN(minutes)) {
+        return '0시 0분';
+    }
+    
+    // 항상 "시 분" 형식으로 표시
+    return `${hours}시 ${minutes}분`;
+}
+
+// 나의 출퇴근 기록 표시
+function displayMyRecords() {
+    if (!currentEmployee) {
+        myRecords.innerHTML = '<p>직원 정보를 먼저 확인해주세요.</p>';
+        return;
+    }
+    
+    const records = attendanceRecords
+        .filter(record => record.employeeId === currentEmployee.id)
+        .sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time))
+        .slice(0, 10);
+    
+    if (records.length === 0) {
+        myRecords.innerHTML = '<p>출퇴근 기록이 없습니다.</p>';
+        return;
+    }
+    
+    let html = '<h4>최근 출퇴근 기록</h4><div class="record-list">';
+    
+    records.forEach(record => {
+        const statusColor = getStatusColor(record.status);
+        html += `
+            <div class="record-item" style="border-left: 4px solid ${statusColor}; margin-bottom: 10px; padding: 10px; background: #f8f9fa; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: ${statusColor};">${record.status}</strong>
+                        <span style="margin-left: 10px;">${record.date} ${record.time}</span>
+                    </div>
+                    <div style="text-align: right; font-size: 12px; color: #666;">
+                        <div>${record.location}</div>
+                        <div>근무시간: ${record.workingHours || '0시 0분'}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    myRecords.innerHTML = html;
+}
+
+// 사용자 위치 가져오기 (모바일 최적화)
+function getUserLocation() {
+    if (currentLocationDiv) {
+        currentLocationDiv.innerHTML = '<p>위치 정보를 가져오는 중...</p>';
+    }
+    
+    requestLocationPermission()
+        .then(position => {
+            currentLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+            
+            const distance = calculateDistance(
+                currentLocation.lat, currentLocation.lng,
+                schoolLocation.lat, schoolLocation.lng
+            );
+            
+            const isInside = distance <= schoolLocation.radius;
+            const status = isInside ? '교내' : '교외';
+            const statusColor = isInside ? '#48bb78' : '#f56565';
+            
+            if (currentLocationDiv) {
+                currentLocationDiv.innerHTML = `
+                    <h4>📍 현재 위치 정보</h4>
+                    <p>위도: ${currentLocation.lat.toFixed(6)}</p>
+                    <p>경도: ${currentLocation.lng.toFixed(6)}</p>
+                    <p>학교와의 거리: ${Math.round(distance)}m</p>
+                    <p style="color: ${statusColor}; font-weight: bold;">상태: ${status} (${isInside ? '출퇴근 가능' : '출퇴근 불가'})</p>
+                `;
+            }
+            
+            showStatus('위치 정보를 성공적으로 가져왔습니다.', 'success');
+        })
+        .catch(error => {
+            if (currentLocationDiv) {
+                currentLocationDiv.innerHTML = `
+                    <div style="color: #f56565; text-align: center; padding: 20px;">
+                        <h4>위치 정보를 가져올 수 없습니다</h4>
+                        <p>모바일에서는 브라우저 설정에서 위치 권한을 허용해주세요.</p>
+                        <button onclick="getUserLocation()" style="margin-top: 10px; padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 4px;">다시 시도</button>
+                    </div>
+                `;
+            }
+        });
+}
+
+// 거리 계산 (Haversine formula)
+function calculateDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+// 학교 위치 로드
+function loadSchoolLocation() {
+    schoolLatInput.value = schoolLocation.lat;
+    schoolLngInput.value = schoolLocation.lng;
+    allowedRadiusInput.value = schoolLocation.radius;
+    
+    locationStatus.innerHTML = `
+        <div style="background: rgba(72, 187, 120, 0.1); padding: 15px; border-radius: 10px; border-left: 4px solid #48bb78;">
+            <h4>📍 현재 설정된 학교 위치</h4>
+            <p>위도: ${schoolLocation.lat}, 경도: ${schoolLocation.lng}</p>
+            <p>허용 반경: ${schoolLocation.radius}m</p>
+        </div>
+    `;
+}
+
+// 학교 위치 저장
+async function saveSchoolLocation() {
+    const lat = parseFloat(schoolLatInput.value);
+    const lng = parseFloat(schoolLngInput.value);
+    const radius = parseInt(allowedRadiusInput.value);
+    
+    if (!lat || !lng || !radius) {
+        showStatus('모든 위치 정보를 입력해주세요.', 'error');
+        return;
+    }
+    
+    if (radius < 50 || radius > 2000) {
+        showStatus('허용 반경은 50m~2000m 사이여야 합니다.', 'error');
+        return;
+    }
+    
+    const locationData = {
+        latitude: lat,
+        longitude: lng,
+        allowed_radius: radius
+    };
+    
+    try {
+        if (isOnlineMode) {
+            await apiClient.setSchoolLocation(locationData);
+        } else {
+            localStorage.setItem('schoolLocation', JSON.stringify({ lat, lng, radius }));
+        }
+        
+        schoolLocation = { lat, lng, radius };
+        loadSchoolLocation();
+        showStatus('학교 위치가 저장되었습니다.', 'success');
+        
+    } catch (error) {
+        showStatus('학교 위치 저장에 실패했습니다: ' + error.message, 'error');
+    }
+}
+
+// 현재 위치 가져오기 (모바일 최적화)
+function getCurrentLocation() {
+    showStatus('현재 위치를 가져오는 중...', 'info');
+    
+    requestLocationPermission()
+        .then(position => {
+            schoolLatInput.value = position.coords.latitude.toFixed(6);
+            schoolLngInput.value = position.coords.longitude.toFixed(6);
+            showStatus('현재 위치를 가져왔습니다.', 'success');
+        })
+        .catch(error => {
+            // 오류 메시지는 requestLocationPermission에서 처리됨
+        });
+}
+
+// 직원 필터 업데이트
+function updateEmployeeFilter() {
+    // 기록 필터용 드롭다운 업데이트
+    if (filterEmployee) {
+        filterEmployee.innerHTML = '<option value="">전체 직원</option>';
+        employees.forEach(employee => {
+            const option = document.createElement('option');
+            option.value = employee.id;
+            option.textContent = `${employee.name} (${employee.id})`;
+            filterEmployee.appendChild(option);
+        });
+    }
+    
+    // 시간표용 드롭다운 업데이트
+    if (scheduleEmployeeSelect) {
+        scheduleEmployeeSelect.innerHTML = '<option value="">직원을 선택하세요</option>';
+        employees.forEach(employee => {
+            const option = document.createElement('option');
+            option.value = employee.id;
+            const dept = employee.dept || employee.department || '부서 미지정';
+            option.textContent = `${employee.name} (${employee.id}) - ${dept}`;
+            scheduleEmployeeSelect.appendChild(option);
+        });
+    }
+}
+
+// 출퇴근 기록 표시
+async function displayRecords() {
+    // 온라인 모드일 때 서버에서 최신 데이터 가져오기
+    if (isOnlineMode) {
+        try {
+            console.log('🔄 서버에서 최신 출퇴근 기록 가져오는 중...');
+            const latestRecords = await apiClient.getAttendanceRecords();
+            if (latestRecords && Array.isArray(latestRecords)) {
+                // 서버 데이터를 로컬 형식으로 변환
+                attendanceRecords = latestRecords.map(record => ({
+                    employeeId: record.employee_id,
+                    employeeName: record.employee_name,
+                    date: record.record_date,
+                    time: record.record_time,
+                    status: record.status,
+                    location: record.location_type,
+                    coordinates: record.gps_coordinates,
+                    workingHours: record.working_hours || '0시 0분'
+                }));
+                console.log('✅ 최신 출퇴근 기록 로드 완료:', attendanceRecords.length + '개');
+            }
+        } catch (error) {
+            console.error('❌ 서버에서 출퇴근 기록 로드 실패:', error);
+        }
+    }
+    
+    const records = getFilteredRecords();
+    
+    if (records.length === 0) {
+        recordsTable.innerHTML = '<p>기록이 없습니다.</p>';
+        return;
+    }
+    
+    let html = `
+        <table>
+            <thead>
+                <tr>
+                    <th>이름</th>
+                    <th>직원ID</th>
+                    <th>날짜</th>
+                    <th>시간</th>
+                    <th>상태</th>
+                    <th>위치</th>
+                    <th>누적근무시간</th>
+                    <th>GPS좌표</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+    
+    records.forEach(record => {
+        html += `
+            <tr>
+                <td>${record.employeeName}</td>
+                <td>${record.employeeId}</td>
+                <td>${record.date}</td>
+                <td>${record.time}</td>
+                <td style="color: ${getStatusColor(record.status)}">${record.status}</td>
+                <td>${record.location}</td>
+                <td>${record.workingHours || '0시 0분'}</td>
+                <td>${record.coordinates || 'N/A'}</td>
+            </tr>
+        `;
+    });
+    
+    html += '</tbody></table>';
+    recordsTable.innerHTML = html;
+}
+
+// 필터링된 기록 가져오기
+function getFilteredRecords() {
+    let filtered = [...attendanceRecords];
+    
+    if (filterDate.value) {
+        filtered = filtered.filter(record => record.date === filterDate.value);
+    }
+    
+    if (filterEmployee.value) {
+        filtered = filtered.filter(record => record.employeeId === filterEmployee.value);
+    }
+    
+    if (filterStatus.value) {
+        filtered = filtered.filter(record => record.status === filterStatus.value);
+    }
+    
+    // 최신순 정렬 (현재가 위, 과거가 아래)
+    return filtered.sort((a, b) => {
+        const dateTimeA = new Date(a.date + 'T' + convertTo24Hour(a.time));
+        const dateTimeB = new Date(b.date + 'T' + convertTo24Hour(b.time));
+        return dateTimeB - dateTimeA; // 내림차순 (최신이 먼저)
+    });
+}
+
+// 기록 필터링
+function filterRecords() {
+    displayRecords();
+}
+
+// CSV 내보내기
+function exportToCSV() {
+    const records = getFilteredRecords();
+    
+    if (records.length === 0) {
+        showStatus('내보낼 데이터가 없습니다.', 'error');
+        return;
+    }
+    
+    const headers = ['이름', '직원ID', '날짜', '시간', '상태', '위치', '누적근무시간', 'GPS좌표'];
+    const csvContent = [
+        headers.join(','),
+        ...records.map(record => [
+            record.employeeName,
+            record.employeeId,
+            record.date,
+            record.time,
+            record.status,
+            record.location,
+            record.workingHours || '0시 0분',
+            record.coordinates || ''
+        ].join(','))
+    ].join('\n');
+    
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `출퇴근기록_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    
+    showStatus('CSV 파일이 다운로드되었습니다.', 'success');
+}
+
+// 통계 업데이트
+function updateStats() {
+    const today = new Date().toISOString().split('T')[0];
+    const todayRecords = attendanceRecords.filter(record => record.date === today);
+    
+    const todayAttendance = todayRecords.filter(record => record.status === '출근').length;
+    const todayAbsent = todayRecords.filter(record => record.status === '결석').length;
+    
+    const currentlyPresent = employees.filter(employee => {
+        const empRecords = todayRecords.filter(record => record.employeeId === employee.id);
+        const lastRecord = empRecords[empRecords.length - 1];
+        return lastRecord && lastRecord.status === '출근';
+    }).length;
+    
+    document.getElementById('todayAttendance').textContent = todayAttendance;
+    document.getElementById('todayAbsent').textContent = todayAbsent;
+    document.getElementById('currentlyPresent').textContent = currentlyPresent;
+}
+
+// 상태 색상
+function getStatusColor(status) {
+    switch(status) {
+        case '출근': return '#48bb78';
+        case '퇴근': return '#667eea';
+        case '결석': return '#f56565';
+        default: return '#718096';
+    }
+}
+
+// 데이터베이스 테이블 생성
+function createDatabaseTable() {
+    showStatus('클라이언트 사이드 시스템입니다. 데이터는 localStorage에 저장됩니다.', 'info');
+}
+
+// 데이터 초기화
+function resetAllData() {
+    if (confirm('모든 데이터를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+        localStorage.removeItem('employees');
+        localStorage.removeItem('attendanceRecords');
+        employees = [];
+        attendanceRecords = [];
+        currentEmployee = null;
+        
+        updateEmployeeFilter();
+        displayEmployeeList();
+        displayRecords();
+        updateStats();
+        displayMyRecords();
+        
+        attendanceSection.classList.add('hidden');
+        empIdInput.value = '';
+        empNameInput.value = '';
+        employeeInfo.innerHTML = '';
+        
+        showStatus('모든 데이터가 초기화되었습니다.', 'success');
+    }
+}
+
+// 마이페이지 표시
+function showMyPage() {
+    employeePanel.style.display = 'none';
+    myPagePanel.style.display = 'block';
+    
+    // 마이페이지 이벤트 리스너 추가
+    const backToAttendanceBtn = document.getElementById('backToAttendance');
+    const quickCheckInBtn = document.getElementById('quickCheckIn');
+    const quickCheckOutBtn = document.getElementById('quickCheckOut');
+    
+    if (backToAttendanceBtn) {
+        // 기존 이벤트 리스너 제거 후 새로 추가
+        backToAttendanceBtn.replaceWith(backToAttendanceBtn.cloneNode(true));
+        const newBackBtn = document.getElementById('backToAttendance');
+        newBackBtn.addEventListener('click', backToAttendance);
+    }
+    
+    if (quickCheckInBtn) {
+        quickCheckInBtn.replaceWith(quickCheckInBtn.cloneNode(true));
+        const newQuickInBtn = document.getElementById('quickCheckIn');
+        newQuickInBtn.addEventListener('click', () => quickAttendanceCheck('출근'));
+    }
+    
+    if (quickCheckOutBtn) {
+        quickCheckOutBtn.replaceWith(quickCheckOutBtn.cloneNode(true));
+        const newQuickOutBtn = document.getElementById('quickCheckOut');
+        newQuickOutBtn.addEventListener('click', () => quickAttendanceCheck('퇴근'));
+    }
+    
+    // 마이페이지 데이터 업데이트
+    updateMyPageData();
+    getUserLocationForMyPage();
+}
+
+// 출퇴근 체크로 돌아가기
+function backToAttendance() {
+    myPagePanel.style.display = 'none';
+    employeePanel.style.display = 'block';
+    
+    // 출퇴근 섹션 표시
+    attendanceSection.classList.remove('hidden');
+    
+    // 이전 상태 그대로 복원 (마이페이지 버튼 포함)
+    employeeInfo.innerHTML = `
+        <h4>✅ 직원 확인 완료</h4>
+        <p><strong>이름:</strong> ${currentEmployee.name}</p>
+        <p><strong>ID:</strong> ${currentEmployee.id}</p>
+        <p><strong>부서:</strong> ${currentEmployee.dept}</p>
+        <div class="employee-actions">
+            <button id="goToMyPage" class="mypage-btn">📊 마이페이지로 이동</button>
+        </div>
+    `;
+    
+    // 마이페이지 버튼 이벤트 다시 추가
+    const goToMyPageBtn = document.getElementById('goToMyPage');
+    if (goToMyPageBtn) {
+        goToMyPageBtn.addEventListener('click', () => {
+            showMyPage();
+            showStatus(`${currentEmployee.name}님, 마이페이지에 오신 것을 환영합니다!`, 'success');
+        });
+    }
+    
+    displayMyRecords();
+}
+
+// 마이페이지 데이터 업데이트
+function updateMyPageData() {
+    if (!currentEmployee) return;
+    
+    // 프로필 정보 표시
+    const avatar = currentEmployee.name.charAt(0).toUpperCase();
+    profileInfo.innerHTML = `
+        <div class="profile-avatar">${avatar}</div>
+        <div class="profile-details">
+            <h4>${currentEmployee.name}</h4>
+            <p><strong>직원 ID:</strong> ${currentEmployee.id}</p>
+            <p><strong>부서:</strong> ${currentEmployee.dept}</p>
+            <p><strong>가입일:</strong> ${new Date().toLocaleDateString('ko-KR')}</p>
+        </div>
+    `;
+    
+    // 오늘의 출퇴근 현황
+    updateTodayStatus();
+    
+    // 주간 통계
+    updateWeeklyStats();
+    
+    // 시간표 업데이트
+    updateAttendanceSchedule();
+    
+    // 최근 기록
+    updateRecentRecords();
+}
+
+// 오늘의 출퇴근 현황 업데이트
+function updateTodayStatus() {
+    if (!currentEmployee) return;
+    
+    const today = new Date().toISOString().split('T')[0];
+    const todayRecords = attendanceRecords.filter(record => 
+        record.employeeId === currentEmployee.id && record.date === today
+    );
+    
+    // 첫 출근 시간
+    const checkInRecords = todayRecords.filter(record => record.status === '출근');
+    if (checkInRecords.length > 0) {
+        firstCheckIn.textContent = checkInRecords[0].time;
+    } else {
+        firstCheckIn.textContent = '-';
+    }
+    
+    // 마지막 퇴근 시간
+    const checkOutRecords = todayRecords.filter(record => record.status === '퇴근');
+    if (checkOutRecords.length > 0) {
+        lastCheckOut.textContent = checkOutRecords[checkOutRecords.length - 1].time;
+    } else {
+        lastCheckOut.textContent = '-';
+    }
+    
+    // 총 근무시간 (오늘)
+    const workingHours = formatWorkingTime(calculateDailyWorkHours(currentEmployee.id, new Date().toISOString().split("T")[0]) * 60);
+    totalWorkTime.textContent = workingHours;
+    
+    // 현재 상태
+    const lastRecord = todayRecords[todayRecords.length - 1];
+    if (lastRecord) {
+        if (lastRecord.status === '출근') {
+            currentStatus.textContent = '근무 중';
+            currentStatus.style.color = '#059669';
+        } else if (lastRecord.status === '퇴근') {
+            currentStatus.textContent = '퇴근';
+            currentStatus.style.color = '#dc2626';
+        } else {
+            currentStatus.textContent = '결석';
+            currentStatus.style.color = '#d97706';
+        }
+    } else {
+        currentStatus.textContent = '미출근';
+        currentStatus.style.color = '#64748b';
+    }
+}
+
+// 주간 통계 업데이트 (마이페이지용)
+function updateWeeklyStats() {
+    if (!currentEmployee) return;
+    
+    // 이번 주 날짜 계산 (관리자용과 동일한 로직)
+    const today = new Date();
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - today.getDay()); // 이번 주 일요일
+    
+    const weekDays = [];
+    for (let i = 0; i < 7; i++) {
+        const day = new Date(weekStart);
+        day.setDate(weekStart.getDate() + i);
+        weekDays.push(day.toISOString().split('T')[0]);
+    }
+    
+    // 해당 직원의 이번 주 기록 가져오기 (관리자용과 동일한 로직)
+    const weekRecords = attendanceRecords.filter(record => {
+        return record.employeeId === currentEmployee.id && 
+               weekDays.includes(record.date);
+    });
+    
+    // 통계 계산 (관리자용과 동일한 함수 사용)
+    const stats = calculateEmployeeStats(weekRecords, weekDays);
+    
+    // UI 업데이트
+    weeklyAttendance.textContent = stats.attendanceDays;
+    weeklyAbsent.textContent = stats.absentDays;
+    weeklyWorkHours.textContent = `${stats.totalHours}시간`;
+}
+
+// 최근 기록 업데이트
+function updateRecentRecords() {
+    if (!currentEmployee) return;
+    
+    const records = attendanceRecords
+        .filter(record => record.employeeId === currentEmployee.id)
+        .sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time))
+        .slice(0, 5);
+    
+    if (records.length === 0) {
+        recentRecords.innerHTML = '<p style="text-align: center; color: #64748b;">출퇴근 기록이 없습니다.</p>';
+        return;
+    }
+    
+    let html = '';
+    records.forEach(record => {
+        const statusColor = getStatusColor(record.status);
+        html += `
+            <div class="record-item" style="border-left: 4px solid ${statusColor}; margin-bottom: 12px; padding: 16px; background: #f8f9fa; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: ${statusColor};">${record.status}</strong>
+                        <span style="margin-left: 12px; color: #64748b;">${record.date} ${record.time}</span>
+                    </div>
+                    <div style="text-align: right; font-size: 12px; color: #64748b;">
+                        <div>${record.location}</div>
+                        <div>근무시간: ${record.workingHours || '0시 0분'}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    recentRecords.innerHTML = html;
+}
+
+// 출퇴근 시간표 업데이트 (마이페이지용)
+function updateAttendanceSchedule() {
+    if (!currentEmployee || !scheduleGrid) return;
+    
+    // 이번 주 날짜 계산 (관리자용과 동일한 로직)
+    const today = new Date();
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - today.getDay()); // 이번 주 일요일
+    
+    const weekDays = [];
+    for (let i = 0; i < 7; i++) {
+        const day = new Date(weekStart);
+        day.setDate(weekStart.getDate() + i);
+        weekDays.push(day.toISOString().split('T')[0]);
+    }
+    
+    // 해당 직원의 이번 주 기록 가져오기 (관리자용과 동일한 로직)
+    const weekRecords = attendanceRecords.filter(record => {
+        return record.employeeId === currentEmployee.id && 
+               weekDays.includes(record.date);
+    });
+    
+    // 각 날짜별 근무 시간대 계산 (관리자용과 동일한 함수 사용)
+    const workingPeriods = {};
+    weekDays.forEach(date => {
+        workingPeriods[date] = calculateWorkingPeriods(weekRecords.filter(r => r.date === date));
+    });
+    
+    // 시간표 그리드 생성 (관리자용과 동일한 함수 사용)
+    const scheduleHTML = generateAdminScheduleGrid(weekDays, workingPeriods);
+    
+    scheduleGrid.innerHTML = scheduleHTML;
+    
+    // 마이페이지 데이터 업데이트
+    updateMyPageData();
+    generateMyPageSchedule();
+    generateMyPageWorkHoursCalendar(currentEmployee);
+    
+    // 관리자 화면이 열려있다면 실시간 업데이트
+    if (currentUserRole === 'admin') {
+        displayRecords();
+        updateStats();
+    }
+}
+
+// 하루의 근무 시간대 계산
+function calculateWorkingPeriods(dayRecords) {
+    const periods = [];
+    
+    // 출근/퇴근 쌍으로 근무 시간대 계산
+    for (let i = 0; i < dayRecords.length; i++) {
+        const record = dayRecords[i];
+        
+        if (record.status === '출근') {
+            const checkInTime = convertTo24Hour(record.time);
+            let checkOutTime = null;
+            
+            // 다음 퇴근 기록 찾기
+            for (let j = i + 1; j < dayRecords.length; j++) {
+                if (dayRecords[j].status === '퇴근') {
+                    checkOutTime = convertTo24Hour(dayRecords[j].time);
+                    break;
+                }
+            }
+            
+            // 퇴근 기록이 없으면 현재 시간까지 (오늘인 경우만)
+            if (!checkOutTime && record.date === new Date().toISOString().split('T')[0]) {
+                const now = new Date();
+                checkOutTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            }
+            
+            if (checkOutTime) {
+                periods.push({
+                    start: checkInTime,
+                    end: checkOutTime
+                });
+            }
+        }
+    }
+    
+    return periods;
+}
+
+// 특정 시간 슬롯이 근무 시간에 포함되는지 확인
+function isTimeSlotWorking(timeSlot, workingPeriods) {
+    const slotTime = timeSlot + ':00'; // HH:MM:SS 형식으로 변환
+    
+    return workingPeriods.some(period => {
+        return slotTime >= period.start && slotTime <= period.end;
+    });
+}
+
+// 마이페이지용 위치 정보 가져오기 (모바일 최적화)
+function getUserLocationForMyPage() {
+    if (quickLocation) {
+        quickLocation.innerHTML = '<p>위치 정보를 가져오는 중...</p>';
+    }
+    
+    requestLocationPermission()
+        .then(position => {
+            currentLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+            
+            const distance = calculateDistance(
+                currentLocation.lat, currentLocation.lng,
+                schoolLocation.lat, schoolLocation.lng
+            );
+            
+            const isInside = distance <= schoolLocation.radius;
+            const status = isInside ? '교내' : '교외';
+            const statusColor = isInside ? '#48bb78' : '#f56565';
+            
+            if (quickLocation) {
+                quickLocation.innerHTML = `
+                    <h4 style="margin: 0 0 8px 0;">📍 현재 위치</h4>
+                    <p style="margin: 4px 0; font-size: 14px; color: #64748b;">학교와의 거리: ${Math.round(distance)}m</p>
+                    <p style="color: ${statusColor}; font-weight: bold; margin: 4px 0;">상태: ${status} (${isInside ? '출퇴근 가능' : '출퇴근 불가'})</p>
+                `;
+            }
+        })
+        .catch(error => {
+            if (quickLocation) {
+                quickLocation.innerHTML = `
+                    <div style="color: #f56565; text-align: center; padding: 15px;">
+                        <h4>위치 정보를 가져올 수 없습니다</h4>
+                        <p style="font-size: 12px; margin: 8px 0;">모바일에서는 브라우저 설정에서 위치 권한을 허용해주세요.</p>
+                        <button onclick="getUserLocationForMyPage()" style="margin-top: 8px; padding: 6px 12px; background: #007bff; color: white; border: none; border-radius: 4px; font-size: 12px;">다시 시도</button>
+                    </div>
+                `;
+            }
+        });
+}
+
+// 빠른 출퇴근 체크
+async function quickAttendanceCheck(type) {
+    if (!currentEmployee) {
+        showStatus('직원 정보가 없습니다.', 'error');
+        return;
+    }
+    
+    if (!currentLocation) {
+        showStatus('위치 정보를 가져오는 중입니다. 잠시 후 다시 시도해주세요.', 'error');
+        return;
+    }
+    
+    const distance = calculateDistance(
+        currentLocation.lat, currentLocation.lng,
+        schoolLocation.lat, schoolLocation.lng
+    );
+    
+    const isInside = distance <= schoolLocation.radius;
+    const status = isInside ? type : '결석';
+    const location = isInside ? '교내' : '교외';
+    
+    // 누적 근무시간 계산
+    const workingHours = calculateWorkingHours(currentEmployee.id, type);
+    
+    const now = new Date();
+    const record = {
+        employeeId: currentEmployee.id,
+        employeeName: currentEmployee.name,
+        date: now.toISOString().split('T')[0],
+        time: now.toTimeString().split(' ')[0],
+        status,
+        location,
+        coordinates: `${currentLocation.lat.toFixed(6)}, ${currentLocation.lng.toFixed(6)}`,
+        workingHours
+    };
+    
+    console.log('🔧 [마이페이지] 출퇴근 기록 저장 시도:', record);
+    console.log('🔧 [마이페이지] 현재 모드:', isOnlineMode ? '온라인' : '오프라인');
+    
+    try {
+        if (isOnlineMode) {
+            const apiRecord = {
+                employee_id: record.employeeId,
+                employee_name: record.employeeName,
+                date: record.date,
+                time: record.time,
+                status: record.status,
+                location_type: record.location,
+                gps_coordinates: record.coordinates,
+                working_hours: record.workingHours,
+                coordinates: currentLocation ? {
+                    lat: currentLocation.lat,
+                    lng: currentLocation.lng
+                } : null,
+                school_coordinates: {
+                    lat: schoolLocation.lat,
+                    lng: schoolLocation.lng
+                }
+            };
+            
+            console.log('🌐 [마이페이지] API를 통해 출퇴근 기록 저장 중...', apiRecord);
+            await apiClient.addAttendanceRecord(apiRecord);
+            console.log('✅ [마이페이지] API 출퇴근 기록 저장 성공');
+            
+            // API 성공 시에만 로컬 배열에 추가
+            attendanceRecords.push(record);
+            
+        } else {
+            console.log('💾 [마이페이지] localStorage에 출퇴근 기록 저장 중...');
+            attendanceRecords.push(record);
+            localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+            console.log('✅ [마이페이지] localStorage 출퇴근 기록 저장 성공');
+        }
+        
+    } catch (error) {
+        console.error('❌ [마이페이지] 출퇴근 기록 저장 실패:', error);
+        
+        // API 실패 시 오프라인 모드로 전환하고 localStorage에 저장
+        isOnlineMode = false;
+        attendanceRecords.push(record);
+        localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+        
+        showStatus('서버 연결 실패로 오프라인 모드로 전환되었습니다. 기록은 로컬에 저장됩니다.', 'warning');
+        console.log('⚠️ [마이페이지] 오프라인 모드로 전환, 로컬 저장 완료');
+    }
+    
+    if (isInside) {
+        showStatus(`${currentEmployee.name}님 ${type} 처리되었습니다. (거리: ${Math.round(distance)}m)`, 'success');
+    } else {
+        showStatus(`교외 위치로 인해 결석 처리되었습니다. (거리: ${Math.round(distance)}m)`, 'error');
+    }
+    
+    // 마이페이지 데이터 업데이트
+    updateMyPageData();
+}
+
+// 관리자용 시간표 로드
+function loadAdminSchedule() {
+    console.log('loadAdminSchedule 함수 호출됨');
+    console.log('scheduleEmployeeSelect:', scheduleEmployeeSelect);
+    console.log('scheduleWeekSelect:', scheduleWeekSelect);
+    
+    const selectedEmployeeId = scheduleEmployeeSelect.value;
+    const selectedWeek = scheduleWeekSelect.value;
+    
+    console.log('선택된 직원 ID:', selectedEmployeeId);
+    console.log('선택된 주차:', selectedWeek);
+    
+    if (!selectedEmployeeId) {
+        showStatus('직원을 선택해주세요.', 'error');
+        return;
+    }
+    
+    const employee = employees.find(emp => emp.id === selectedEmployeeId);
+    console.log('찾은 직원:', employee);
+    
+    if (!employee) {
+        showStatus('선택된 직원 정보를 찾을 수 없습니다.', 'error');
+        return;
+    }
+    
+    // 주차 계산 (마이페이지와 동일한 로직)
+    const today = new Date();
+    let weekStart = new Date(today);
+    
+    if (selectedWeek === 'last') {
+        weekStart.setDate(today.getDate() - 7); // 지난 주
+    }
+    
+    weekStart.setDate(weekStart.getDate() - weekStart.getDay()); // 해당 주 일요일
+    
+    const weekDays = [];
+    for (let i = 0; i < 7; i++) {
+        const day = new Date(weekStart);
+        day.setDate(weekStart.getDate() + i);
+        weekDays.push(day.toISOString().split('T')[0]);
+    }
+    
+    // 해당 직원의 해당 주 기록 가져오기 (마이페이지와 동일한 로직)
+    const weekRecords = attendanceRecords.filter(record => {
+        return record.employeeId === selectedEmployeeId && 
+               weekDays.includes(record.date);
+    });
+    
+    // 시간표 렌더링
+    renderAdminSchedule(employee, weekDays, weekRecords, selectedWeek);
+    
+    showStatus(`${employee.name}님의 시간표를 불러왔습니다.`, 'success');
+}
+
+// 관리자용 시간표 렌더링
+function renderAdminSchedule(employee, weekDays, weekRecords, weekType) {
+    console.log('renderAdminSchedule 함수 호출됨');
+    console.log('adminScheduleContainer:', adminScheduleContainer);
+    
+    const weekTypeText = weekType === 'current' ? '이번 주' : '지난 주';
+    const weekStartDate = new Date(weekDays[0]);
+    const weekEndDate = new Date(weekDays[6]);
+    
+    // 통계 계산 (마이페이지와 동일한 함수 사용)
+    const stats = calculateEmployeeStats(weekRecords, weekDays);
+    console.log('계산된 통계:', stats);
+    
+    // 각 날짜별 근무 시간대 계산 (마이페이지와 동일한 함수 사용)
+    const workingPeriods = {};
+    weekDays.forEach(date => {
+        const dayRecords = weekRecords.filter(r => r.date === date);
+        workingPeriods[date] = calculateWorkingPeriods(dayRecords);
+    });
+    console.log('근무 시간대:', workingPeriods);
+    
+    // 시간표 그리드 생성 (마이페이지와 동일한 함수 사용)
+    const scheduleHTML = generateAdminScheduleGrid(weekDays, workingPeriods);
+    console.log('생성된 HTML 길이:', scheduleHTML.length);
+    
+    if (!adminScheduleContainer) {
+        console.error('adminScheduleContainer가 null입니다!');
+        showStatus('시간표 컨테이너를 찾을 수 없습니다.', 'error');
+        return;
+    }
+    
+    // 마이페이지와 동일한 구조로 시간표만 표시
+    adminScheduleContainer.innerHTML = `
+        <div class="admin-schedule-header">
+            <div class="schedule-employee-info">
+                <div class="employee-avatar">${employee.name.charAt(0).toUpperCase()}</div>
+                <div class="employee-details">
+                    <h4>${employee.name}</h4>
+                    <p>ID: ${employee.id} | 부서: ${employee.dept || employee.department || '부서 미지정'}</p>
+                </div>
+            </div>
+            <div class="schedule-period">
+                <strong>${weekTypeText}</strong><br>
+                ${weekStartDate.toLocaleDateString('ko-KR')} ~ ${weekEndDate.toLocaleDateString('ko-KR')}
+            </div>
+        </div>
+        
+        <div class="admin-schedule-stats">
+            <div class="admin-stat-card">
+                <div class="admin-stat-number">${stats.attendanceDays}</div>
+                <div class="admin-stat-label">출근 일수</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-number">${stats.absentDays}</div>
+                <div class="admin-stat-label">결석 일수</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-number">${stats.totalHours}시간</div>
+                <div class="admin-stat-label">총 근무시간</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-number">${stats.avgHours}시간</div>
+                <div class="admin-stat-label">평균 근무시간</div>
+            </div>
+        </div>
+        
+        <!-- 오늘의 상세 정보 (마이페이지와 동일) -->
+        <div class="admin-today-details">
+            <h4>📅 오늘의 상세 정보</h4>
+            <div class="today-details-grid">
+                <div class="detail-item">
+                    <div class="detail-icon">🕐</div>
+                    <div class="detail-info">
+                        <div class="detail-label">첫 출근 시간</div>
+                        <div class="detail-value" id="adminFirstCheckIn">${stats.todayFirstCheckIn || '-'}</div>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">🕕</div>
+                    <div class="detail-info">
+                        <div class="detail-label">마지막 퇴근 시간</div>
+                        <div class="detail-value" id="adminLastCheckOut">${stats.todayLastCheckOut || '-'}</div>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">⏰</div>
+                    <div class="detail-info">
+                        <div class="detail-label">오늘 총 근무시간</div>
+                        <div class="detail-value" id="adminTotalWorkTime">${stats.todayWorkTime || '0시 0분'}</div>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">📍</div>
+                    <div class="detail-info">
+                        <div class="detail-label">현재 근무 상태</div>
+                        <div class="detail-value" id="adminCurrentStatus" style="color: ${stats.currentStatusColor}">${stats.currentStatus || '-'}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="schedule-calendar-layout">
+            <div class="schedule-section">
+                <div class="attendance-schedule">
+                    <div class="schedule-legend">
+                        <div class="legend-item">
+                            <div class="legend-color working"></div>
+                            <span>근무 중</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color break"></div>
+                            <span>휴식/외출</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color absent"></div>
+                            <span>미출근</span>
+                        </div>
+                    </div>
+                    <div class="schedule-container">
+                        <div class="schedule-header">
+                            <div class="time-column">시간</div>
+                            <div class="day-column">일</div>
+                            <div class="day-column">월</div>
+                            <div class="day-column">화</div>
+                            <div class="day-column">수</div>
+                            <div class="day-column">목</div>
+                            <div class="day-column">금</div>
+                            <div class="day-column">토</div>
+                        </div>
+                        <div class="schedule-grid" id="adminScheduleGrid">
+                            ${scheduleHTML}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="calendar-section">
+                <div class="work-hours-calendar">
+                    <div class="calendar-header">
+                        <div class="calendar-title">📅 일일 근무시간</div>
+                        <div class="calendar-nav">
+                            <button class="calendar-nav-btn" onclick="changeCalendarMonth(-1)">◀</button>
+                            <button class="calendar-nav-btn" onclick="changeCalendarMonth(1)">▶</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="workHoursCalendar">
+                        <!-- 달력이 여기에 생성됩니다 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    console.log('HTML 설정 완료, 컨테이너 내용:', adminScheduleContainer.innerHTML.length);
+    
+    // 달력 생성
+    generateWorkHoursCalendar(employee);
+}
+
+// 직원 통계 계산 (오늘 상세 정보 포함)
+function calculateEmployeeStats(weekRecords, weekDays) {
+    const attendanceDays = new Set(
+        weekRecords
+            .filter(record => record.status === '출근')
+            .map(record => record.date)
+    ).size;
+    
+    const absentDays = new Set(
+        weekRecords
+            .filter(record => record.status === '결석')
+            .map(record => record.date)
+    ).size;
+    
+    // 총 근무시간 계산
+    let totalMinutes = 0;
+    const uniqueDates = [...new Set(weekRecords.map(record => record.date))];
+    
+    uniqueDates.forEach(date => {
+        const dayRecords = weekRecords.filter(record => record.date === date);
+        for (let i = 0; i < dayRecords.length; i += 2) {
+            const checkIn = dayRecords[i];
+            const checkOut = dayRecords[i + 1];
+            
+            if (checkIn && checkOut && checkIn.status === '출근' && checkOut.status === '퇴근') {
+                try {
+                    const checkInTime = new Date(`${checkIn.date}T${convertTo24Hour(checkIn.time)}`);
+                    const checkOutTime = new Date(`${checkOut.date}T${convertTo24Hour(checkOut.time)}`);
+                    
+                    if (!isNaN(checkInTime.getTime()) && !isNaN(checkOutTime.getTime())) {
+                        const minutes = (checkOutTime - checkInTime) / (1000 * 60);
+                        totalMinutes += Math.max(0, minutes);
+                    }
+                } catch (error) {
+                    console.error('통계 계산 오류:', error);
+                }
+            }
+        }
+    });
+    
+    const totalHours = Math.floor(totalMinutes / 60);
+    const avgHours = attendanceDays > 0 ? Math.floor(totalHours / attendanceDays) : 0;
+    // 출석률 계산 제거됨
+    
+    // 오늘의 상세 정보 계산 (마이페이지와 동일한 로직)
+    const today = new Date().toISOString().split('T')[0];
+    const todayRecords = weekRecords.filter(record => record.date === today);
+    
+    let todayFirstCheckIn = '-';
+    let todayLastCheckOut = '-';
+    let todayWorkTime = '0시 0분';
+    let currentStatus = '미출근';
+    let currentStatusColor = '#64748b';
+    
+    if (todayRecords.length > 0) {
+        // 첫 출근 시간
+        const firstCheckIn = todayRecords.find(record => record.status === '출근');
+        if (firstCheckIn) {
+            todayFirstCheckIn = firstCheckIn.time;
+        }
+        
+        // 마지막 퇴근 시간
+        const checkOutRecords = todayRecords.filter(record => record.status === '퇴근');
+        if (checkOutRecords.length > 0) {
+            todayLastCheckOut = checkOutRecords[checkOutRecords.length - 1].time;
+        }
+        
+        // 오늘 총 근무시간 계산
+        let todayMinutes = 0;
+        for (let i = 0; i < todayRecords.length; i += 2) {
+            const checkIn = todayRecords[i];
+            const checkOut = todayRecords[i + 1];
+            
+            if (checkIn && checkOut && checkIn.status === '출근' && checkOut.status === '퇴근') {
+                try {
+                    const checkInTime = new Date(`${checkIn.date}T${convertTo24Hour(checkIn.time)}`);
+                    const checkOutTime = new Date(`${checkOut.date}T${convertTo24Hour(checkOut.time)}`);
+                    
+                    if (!isNaN(checkInTime.getTime()) && !isNaN(checkOutTime.getTime())) {
+                        const minutes = (checkOutTime - checkInTime) / (1000 * 60);
+                        todayMinutes += Math.max(0, minutes);
+                    }
+                } catch (error) {
+                    console.error('오늘 근무시간 계산 오류:', error);
+                }
+            }
+        }
+        
+        todayWorkTime = formatWorkingTime(todayMinutes);
+        
+        // 현재 상태 판별
+        const lastRecord = todayRecords[todayRecords.length - 1];
+        if (lastRecord) {
+            if (lastRecord.status === '출근') {
+                currentStatus = '근무 중';
+                currentStatusColor = '#10b981';
+            } else if (lastRecord.status === '퇴근') {
+                currentStatus = '퇴근 완료';
+                currentStatusColor = '#3b82f6';
+            } else if (lastRecord.status === '결석') {
+                currentStatus = '결석';
+                currentStatusColor = '#d97706';
+            }
+        }
+    }
+    
+    return {
+        attendanceDays,
+        absentDays,
+        totalHours,
+        avgHours,
+        // 오늘의 상세 정보
+        todayFirstCheckIn,
+        todayLastCheckOut,
+        todayWorkTime,
+        currentStatus,
+        currentStatusColor
+    };
+}
+
+// 관리자용 시간표 그리드 생성
+function generateAdminScheduleGrid(weekDays, workingPeriods) {
+    const startHour = 8;
+    const endHour = 20;
+    const timeSlots = [];
+    
+    for (let hour = startHour; hour <= endHour; hour++) {
+        for (let minute = 0; minute < 60; minute += 30) {
+            const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+            timeSlots.push(timeString);
+        }
+    }
+    
+    let html = '';
+    
+    timeSlots.forEach(timeSlot => {
+        html += '<div class="time-row">';
+        html += `<div class="time-cell">${timeSlot}</div>`;
+        
+        weekDays.forEach(date => {
+            const isWorking = isTimeSlotWorking(timeSlot, workingPeriods[date]);
+            const cellClass = isWorking ? 'working' : 'absent';
+            html += `<div class="schedule-cell ${cellClass}" data-date="${date}" data-time="${timeSlot}"></div>`;
+        });
+        
+        html += '</div>';
+    });
+    
+    return html;
+}
+
+// 달력 관련 전역 변수
+let currentCalendarDate = new Date();
+let currentCalendarEmployee = null;
+
+// 일일 근무시간 달력 생성
+function generateWorkHoursCalendar(employee) {
+    currentCalendarEmployee = employee;
+    const calendarContainer = document.getElementById('workHoursCalendar');
+    if (!calendarContainer) return;
+    
+    const year = currentCalendarDate.getFullYear();
+    const month = currentCalendarDate.getMonth();
+    
+    // 달력 제목 업데이트
+    const titleElement = document.querySelector('.calendar-title');
+    if (titleElement) {
+        titleElement.textContent = `📅 ${year}년 ${month + 1}월 일일 근무시간`;
+    }
+    
+    // 달력 그리드 생성
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startDate = new Date(firstDay);
+    startDate.setDate(startDate.getDate() - firstDay.getDay()); // 일요일부터 시작
+    
+    let html = '';
+    
+    // 요일 헤더
+    const dayHeaders = ['일', '월', '화', '수', '목', '금', '토'];
+    dayHeaders.forEach(day => {
+        html += `<div class="calendar-day-header">${day}</div>`;
+    });
+    
+    // 달력 날짜들
+    const currentDate = new Date(startDate);
+    for (let week = 0; week < 6; week++) {
+        for (let day = 0; day < 7; day++) {
+            const dateStr = currentDate.toISOString().split('T')[0];
+            const isCurrentMonth = currentDate.getMonth() === month;
+            const isToday = dateStr === new Date().toISOString().split('T')[0];
+            
+            // 해당 날짜의 근무시간 계산
+            const workHours = calculateDailyWorkHours(employee.id, dateStr);
+            
+            let dayClass = 'calendar-day';
+            if (!isCurrentMonth) dayClass += ' other-month';
+            if (isToday) dayClass += ' today';
+            
+            let workHoursClass = 'calendar-work-hours no-work';
+            let workHoursText = '0h';
+            
+            if (workHours > 0) {
+                workHoursText = `${workHours}h`;
+                if (workHours >= 8) {
+                    workHoursClass = 'calendar-work-hours full-work';
+                } else if (workHours >= 4) {
+                    workHoursClass = 'calendar-work-hours partial-work';
+                } else {
+                    workHoursClass = 'calendar-work-hours no-work';
+                }
+            }
+            
+            html += `
+                <div class="${dayClass}" data-date="${dateStr}">
+                    <div class="calendar-day-number">${currentDate.getDate()}</div>
+                    <div class="${workHoursClass}">${workHoursText}</div>
+                </div>
+            `;
+            
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+    }
+    
+    calendarContainer.innerHTML = html;
+}
+
+// 특정 날짜의 일일 근무시간 계산
+function calculateDailyWorkHours(employeeId, dateStr) {
+    const dayRecords = attendanceRecords.filter(record => 
+        record.employeeId === employeeId && record.date === dateStr
+    );
+    
+    if (dayRecords.length === 0) return 0;
+    
+    // 출근/퇴근 기록을 시간순으로 정렬
+    const sortedRecords = dayRecords.sort((a, b) => a.time.localeCompare(b.time));
+    
+    let totalMinutes = 0;
+    let checkInTime = null;
+    
+    sortedRecords.forEach(record => {
+        if (record.status === '출근') {
+            checkInTime = record.time;
+        } else if (record.status === '퇴근' && checkInTime) {
+            const checkIn = new Date(`2000-01-01 ${checkInTime}`);
+            const checkOut = new Date(`2000-01-01 ${record.time}`);
+            const diffMinutes = (checkOut - checkIn) / (1000 * 60);
+            totalMinutes += diffMinutes;
+            checkInTime = null;
+        }
+    });
+    
+    return Math.round(totalMinutes / 60 * 10) / 10; // 소수점 첫째자리까지
+}
+
+// 달력 월 변경 (관리자용)
+function changeCalendarMonth(direction) {
+    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + direction);
+    if (currentCalendarEmployee) {
+        generateWorkHoursCalendar(currentCalendarEmployee);
+    }
+}
+
+// 마이페이지 시간표 생성 (관리자용과 동일한 로직 사용)
+function generateMyPageSchedule() {
+    const scheduleGrid = document.getElementById('scheduleGrid');
+    if (!scheduleGrid || !currentEmployee) return;
+    
+    // 이번 주 날짜 계산 (관리자용과 동일한 로직)
+    const today = new Date();
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - today.getDay()); // 이번 주 일요일
+    
+    const weekDays = [];
+    for (let i = 0; i < 7; i++) {
+        const day = new Date(weekStart);
+        day.setDate(weekStart.getDate() + i);
+        weekDays.push(day.toISOString().split('T')[0]);
+    }
+    
+    // 해당 직원의 이번 주 기록 가져오기 (관리자용과 동일한 로직)
+    const weekRecords = attendanceRecords.filter(record => {
+        return record.employeeId === currentEmployee.id && 
+               weekDays.includes(record.date);
+    });
+    
+    // 각 날짜별 근무 시간대 계산 (관리자용과 동일한 함수 사용)
+    const workingPeriods = {};
+    weekDays.forEach(date => {
+        const dayRecords = weekRecords.filter(r => r.date === date);
+        workingPeriods[date] = calculateWorkingPeriods(dayRecords);
+    });
+    
+    // 시간표 그리드 생성 (관리자용과 동일한 함수 사용)
+    const scheduleHTML = generateAdminScheduleGrid(weekDays, workingPeriods);
+    
+    scheduleGrid.innerHTML = scheduleHTML;
+}
+
+// 마이페이지 달력 관련 전역 변수
+let myPageCalendarDate = new Date();
+
+// 마이페이지 일일 근무시간 달력 생성
+function generateMyPageWorkHoursCalendar(employee) {
+    const calendarContainer = document.getElementById('myPageWorkHoursCalendar');
+    if (!calendarContainer) return;
+    
+    // employee가 전달되지 않으면 currentEmployee 사용
+    const targetEmployee = employee || currentEmployee;
+    if (!targetEmployee) return;
+    
+    const year = myPageCalendarDate.getFullYear();
+    const month = myPageCalendarDate.getMonth();
+    
+    // 달력 제목 업데이트
+    const titleElement = document.querySelector('.calendar-section .calendar-title');
+    if (titleElement) {
+        titleElement.textContent = `📅 ${year}년 ${month + 1}월 일일 근무시간`;
+    }
+    
+    // 달력 그리드 생성
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startDate = new Date(firstDay);
+    startDate.setDate(startDate.getDate() - firstDay.getDay()); // 일요일부터 시작
+    
+    let html = '';
+    
+    // 요일 헤더
+    const dayHeaders = ['일', '월', '화', '수', '목', '금', '토'];
+    dayHeaders.forEach(day => {
+        html += `<div class="calendar-day-header">${day}</div>`;
+    });
+    
+    // 달력 날짜들
+    const currentDate = new Date(startDate);
+    for (let week = 0; week < 6; week++) {
+        for (let day = 0; day < 7; day++) {
+            const dateStr = currentDate.toISOString().split('T')[0];
+            const isCurrentMonth = currentDate.getMonth() === month;
+            const isToday = dateStr === new Date().toISOString().split('T')[0];
+            
+            // 해당 날짜의 근무시간 계산
+            const workHours = calculateDailyWorkHours(targetEmployee.id, dateStr);
+            
+            let dayClass = 'calendar-day';
+            if (!isCurrentMonth) dayClass += ' other-month';
+            if (isToday) dayClass += ' today';
+            
+            let workHoursClass = 'calendar-work-hours no-work';
+            let workHoursText = '0h';
+            
+            if (workHours > 0) {
+                workHoursText = `${workHours}h`;
+                if (workHours >= 8) {
+                    workHoursClass = 'calendar-work-hours full-work';
+                } else if (workHours >= 4) {
+                    workHoursClass = 'calendar-work-hours partial-work';
+                } else {
+                    workHoursClass = 'calendar-work-hours no-work';
+                }
+            }
+            
+            html += `
+                <div class="${dayClass}" data-date="${dateStr}">
+                    <div class="calendar-day-number">${currentDate.getDate()}</div>
+                    <div class="${workHoursClass}">${workHoursText}</div>
+                </div>
+            `;
+            
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+    }
+    
+    calendarContainer.innerHTML = html;
+}
+
+// 마이페이지 달력 월 변경
+function changeMyPageCalendarMonth(direction) {
+    myPageCalendarDate.setMonth(myPageCalendarDate.getMonth() + direction);
+    if (currentEmployee) {
+        generateMyPageWorkHoursCalendar(currentEmployee);
+    }
+}
+
+// 상태 메시지 표시
+function showStatus(message, type = 'info') {
+    statusMessage.textContent = message;
+    statusMessage.className = `status-message ${type} show`;
+    
+    setTimeout(() => {
+        statusMessage.classList.remove('show');
+    }, 3000);
+}

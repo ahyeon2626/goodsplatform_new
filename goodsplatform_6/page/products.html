@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>상품 - 지역굿즈</title>
+    <!-- 분할된 CSS 파일들 -->
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/search.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-left">
+                <a href="../index.html" class="logo">🏠 지역굿즈</a>
+                <nav class="nav">
+                    <a href="products.html" class="nav-link">상품</a>
+                    <a href="best-products.html" class="nav-link">베스트 상품</a>
+                    <a href="events.html" class="nav-link">이벤트</a>
+                    <a href="subscribe.html" class="nav-link">구독하기</a>
+                    <a href="contact.html" class="nav-link">문의</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="auth" id="authSection">
+                    <a href="login.html" class="btn-login">로그인</a>
+                    <a href="signup.html" class="btn-signup">회원가입</a>
+                </div>
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <span class="user-nickname" id="userNickname">사용자님</span>
+                    <a href="wishlist.html" class="user-link">❤️ 관심상품</a>
+                    <a href="cart.html" class="user-link">🛒 장바구니</a>
+                    <button class="logout-btn" onclick="logout()">로그아웃</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="categories">
+            <div class="container">
+                <h2 class="section-title">전국 특산품</h2>
+                
+                <!-- 필터 섹션 -->
+                <div style="margin-bottom: 3rem; text-align: center;">
+                    <div style="display: inline-flex; gap: 1rem; background: rgba(255,255,255,0.9); padding: 1rem; border-radius: 50px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <button class="filter-btn active" data-filter="all">전체</button>
+                        <button class="filter-btn" data-filter="food">식품</button>
+                        <button class="filter-btn" data-filter="craft">공예품</button>
+                        <button class="filter-btn" data-filter="drink">음료</button>
+                        <button class="filter-btn" data-filter="beauty">뷰티</button>
+                    </div>
+                </div>
+
+                <!-- 상품 그리드 -->
+                <div class="category-grid">
+                    <div class="category-card" data-category="food">
+                        <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=350&h=250&fit=crop&crop=center" alt="강원 감자" class="product-image">
+                        <div class="product-info">
+                            <h4>강원도 햇감자</h4>
+                            <p class="product-region">강원도</p>
+                            <div class="product-price">
+                                <span class="product-original-price">18,000원</span>
+                                <span class="product-discount">17% 할인</span><br>
+                                <strong>15,000원</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="drink">
+                        <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=350&h=250&fit=crop&crop=center" alt="보성 녹차" class="product-image">
+                        <div class="product-info">
+                            <h4>보성 녹차</h4>
+                            <p class="product-region">전라남도</p>
+                            <div class="product-price">
+                                <span class="product-original-price">22,000원</span>
+                                <span class="product-discount">18% 할인</span><br>
+                                <strong>18,000원</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="beauty">
+                        <img src="https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=350&h=250&fit=crop&crop=center" alt="제주 동백오일" class="product-image">
+                        <div class="product-info">
+                            <h4>제주 동백오일</h4>
+                            <p class="product-region">제주도</p>
+                            <div class="product-price">
+                                <span class="product-original-price">55,000원</span>
+                                <span class="product-discount">18% 할인</span><br>
+                                <strong>45,000원</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        .filter-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: #666;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #000;
+            color: #fff;
+        }
+
+
+    </style>
+
+    <script>
+        // 필터 기능
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 활성 버튼 변경
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 필터링
+                const filter = this.dataset.filter;
+                const products = document.querySelectorAll('.category-card');
+                
+                products.forEach(product => {
+                    if (filter === 'all' || product.dataset.category === filter) {
+                        product.style.display = 'block';
+                    } else {
+                        product.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // 장바구니 기능
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const productName = this.querySelector('h4').textContent;
+                alert(`${productName}이(가) 장바구니에 추가되었습니다!`);
+            });
+        });
+        
+        // 로그인 상태 관리
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userNickname = localStorage.getItem('userNickname') || '사용자';
+            
+            if (isLoggedIn) {
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('userMenu').style.display = 'flex';
+                document.getElementById('userNickname').textContent = userNickname + '님';
+            } else {
+                document.getElementById('authSection').style.display = 'flex';
+                document.getElementById('userMenu').style.display = 'none';
+            }
+        }
+        
+        // 로그아웃 함수
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userNickname');
+            checkLoginStatus();
+            alert('로그아웃되었습니다.');
+        }
+        
+        // 페이지 로드 시 로그인 상태 확인
+        document.addEventListener('DOMContentLoaded', checkLoginStatus);
+    </script>
+</body>
+</html>

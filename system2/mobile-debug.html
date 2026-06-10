@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모바일 디버깅</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+        button { padding: 15px 30px; font-size: 16px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 모바일 디버깅</h1>
+    
+    <div class="debug">
+        <h3>현재 상태</h3>
+        <p>페이지 로드: <span id="pageLoaded">확인 중...</span></p>
+        <p>JavaScript: <span id="jsWorking">확인 중...</span></p>
+        <p>API 연결: <span id="apiConnection">확인 중...</span></p>
+    </div>
+    
+    <button onclick="testBasic()">기본 테스트</button>
+    <button onclick="testAPI()">API 테스트</button>
+    <button onclick="testAttendance()">출근 테스트</button>
+    
+    <div id="results"></div>
+    
+    <script src="backend/api-client.js?v=20251013202137"></script>
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            const className = type === 'error' ? 'debug error' : type === 'success' ? 'debug success' : 'debug';
+            results.innerHTML += `<div class="${className}">${new Date().toLocaleTimeString()}: ${message}</div>`;
+        }
+        
+        // 페이지 로드 확인
+        document.getElementById('pageLoaded').textContent = '✅ 완료';
+        document.getElementById('jsWorking').textContent = '✅ 작동';
+        
+        function testBasic() {
+            log('🔧 기본 테스트 시작', 'info');
+            log('User Agent: ' + navigator.userAgent);
+            log('화면 크기: ' + window.innerWidth + 'x' + window.innerHeight);
+            log('현재 URL: ' + window.location.href);
+        }
+        
+        async function testAPI() {
+            log('🌐 API 연결 테스트 시작', 'info');
+            
+            try {
+                const apiClient = new ApiClient();
+                const employees = await apiClient.getEmployees();
+                log(`✅ API 연결 성공: ${employees.length}명 직원`, 'success');
+                document.getElementById('apiConnection').textContent = '✅ 연결됨';
+                
+                const records = await apiClient.getAttendanceRecords();
+                log(`✅ 출퇴근 기록: ${records.length}개`, 'success');
+                
+            } catch (error) {
+                log(`❌ API 연결 실패: ${error.message}`, 'error');
+                document.getElementById('apiConnection').textContent = '❌ 실패';
+            }
+        }
+        
+        async function testAttendance() {
+            log('📊 출근 테스트 시작', 'info');
+            
+            try {
+                const apiClient = new ApiClient();
+                
+                // 테스트 출근 기록
+                const result = await apiClient.addAttendanceRecord({
+                    employee_id: 'TEST001',
+                    employee_name: '테스트',
+                    date: new Date().toISOString().split('T')[0],
+                    time: new Date().toTimeString().split(' ')[0],
+                    status: '출근',
+                    location_type: '교내',
+                    coordinates: { lat: 0, lng: 0 },
+                    working_hours: '0시 0분'
+                });
+                
+                log('✅ 출근 기록 성공', 'success');
+                log('결과: ' + JSON.stringify(result));
+                
+            } catch (error) {
+                log(`❌ 출근 기록 실패: ${error.message}`, 'error');
+            }
+        }
+        
+        // 자동 테스트
+        window.onload = function() {
+            setTimeout(testAPI, 1000);
+        };
+    </script>
+</body>
+</html>

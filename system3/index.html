@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>근태 관리 시스템 | 접근 권한 선택</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0b1020; --card:#121a2b; --cardHover:#162036; --text:#eaf0ff; --muted:#a7b1c8; --primary:#5b8cff; --accent:#7bd3ff; }
+    *{ box-sizing:border-box; }
+    html, body { height:100%; }
+    body { margin:0; background: radial-gradient(1200px 800px at 80% -10%, rgba(91,140,255,.15), transparent 60%), radial-gradient(1000px 700px at -10% 110%, rgba(123,211,255,.12), transparent 60%), var(--bg); color:var(--text); font-family:"Pretendard",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+    .wrap { min-height:100%; display:flex; align-items:center; justify-content:center; padding:40px 16px; }
+    .container { width:100%; max-width:980px; }
+    .header { text-align:center; margin-bottom:28px; }
+    .title { font-size:clamp(24px,3.5vw,36px); font-weight:700; letter-spacing:-.3px; }
+    .subtitle { margin-top:8px; color:var(--muted); font-size:clamp(14px,2.2vw,16px); }
+    .grid { display:grid; grid-template-columns:1fr; gap:16px; }
+    @media(min-width:640px){ .grid{ grid-template-columns:repeat(2,1fr); } }
+    .card { position:relative; background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:22px; overflow:hidden; transition:.25s ease; outline:none; text-decoration:none; color:inherit; }
+    .card:hover { transform:translateY(-2px); background:var(--cardHover); border-color:rgba(123,211,255,.3); box-shadow:0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.06); }
+    .badge { display:inline-block; font-size:12px; padding:6px 10px; border-radius:999px; background:rgba(91,140,255,.15); color:var(--accent); border:1px solid rgba(91,140,255,.35); }
+    .card h2 { margin:12px 0 6px; font-size:20px; }
+    .desc { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+    .cta { margin-top:16px; display:inline-flex; align-items:center; gap:8px; padding:10px 14px; background:linear-gradient(180deg, rgba(91,140,255,.22), rgba(91,140,255,.18)); border:1px solid rgba(91,140,255,.45); color:#e9f0ff; border-radius:12px; font-weight:600; font-size:14px; text-decoration:none; }
+    .cta:hover { filter:brightness(1.05); }
+    .icon { width:18px; height:18px; display:inline-block; }
+    .footer { margin-top:20px; text-align:center; color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="container">
+      <header class="header">
+        <div class="title">근태 관리 시스템</div>
+        <div class="subtitle">접근 권한을 선택하세요</div>
+      </header>
+      <section class="grid">
+        <a class="card" href="/system3/admin/index.php">
+          <span class="badge">관리자</span>
+          <h2>직원 관리 • 출퇴근 기록 • 시스템 설정</h2>
+          <p class="desc">조직의 근태 운영을 총괄 관리합니다.</p>
+          <span class="cta"><svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>바로가기</span>
+        </a>
+        <a class="card" href="/system3/employee/">
+          <span class="badge">직원</span>
+          <h2>출퇴근 체크 • 내 기록 조회</h2>
+          <p class="desc">오늘의 근무를 기록하고 개인 이력을 확인합니다.</p>
+          <span class="cta"><svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>바로가기</span>
+        </a>
+      </section>
+      <div class="footer">© 2025 Attendance System</div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동물 연결 퍼즐 게임</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <h1>동물 연결 퍼즐</h1>
+            <div class="game-info">
+                <div class="level">레벨: <span id="level">1</span></div>
+                <div class="score">점수: <span id="score">0</span></div>
+                <div class="timer">시간: <span id="timer">00:00</span></div>
+            </div>
+        </header>
+
+        <div class="game-board-container">
+            <canvas id="game-canvas" width="600" height="400"></canvas>
+            <div class="game-board" id="game-board">
+                <!-- 동물들이 동적으로 생성될 영역 -->
+            </div>
+        </div>
+
+        <div class="game-controls">
+            <button id="new-game-btn" class="btn">새 게임</button>
+            <button id="hint-btn" class="btn">힌트</button>
+            <button id="reset-btn" class="btn">초기화</button>
+        </div>
+
+        <div class="game-status" id="game-status">
+            <p>같은 동물을 클릭해서 짝을 맞춰주세요!</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

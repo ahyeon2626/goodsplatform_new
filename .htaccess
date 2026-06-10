@@ -1,0 +1,13 @@
+# Directory index preference: serve index.php before index.html
+DirectoryIndex index.php index.html
+
+# Root -> UserDir redirect (Option B)
+RewriteEngine On
+
+# Only when requesting the exact site root
+RewriteCond %{REQUEST_URI} ^/$
+# Avoid loops (if already at UserDir, do nothing)
+RewriteCond %{REQUEST_URI} !^/~ahyeon2626/
+RewriteRule ^$ /~ahyeon2626/ [R=302,L]
+
+# You can switch to permanent redirect later by changing R=302 to R=301

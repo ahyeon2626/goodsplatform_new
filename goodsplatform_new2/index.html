@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>굿이지 - 지역 굿즈 쇼핑몰</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/common.css">
+    <link rel="stylesheet" href="assets/css/home.css">
+</head>
+<body>
+
+    <!-- ============================
+         헤더 / 네비게이션
+    ============================= -->
+    <header class="header">
+
+        <!-- 상단 유틸리티 바 (로그인, 회원가입, 장바구니, 위시리스트) -->
+        <div class="header-util">
+            <div class="container">
+                <nav class="util-nav">
+                    <a href="pages/login.html" id="loginBtn">로그인</a>
+                    <a href="pages/register.html" id="registerBtn">회원가입</a>
+                    <a href="pages/cart.html" class="cart-link">
+                        장바구니
+                        <span class="cart-badge" id="cartCount">0</span>
+                    </a>
+                    <a href="pages/wishlist.html">위시리스트</a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- 로고 + 검색 바 -->
+        <div class="header-main">
+            <div class="container header-main-inner">
+                <a href="index.html" class="logo">
+                    <span class="logo-text">굿이지</span>
+                    <span class="logo-sub">GOODSPLATFORM</span>
+                </a>
+                <div class="search-bar">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="찾고 싶은 굿즈를 검색하세요"
+                        onkeydown="if(event.key==='Enter') handleSearch()"
+                    >
+                    <button class="search-btn" onclick="handleSearch()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 메인 카테고리 네비 -->
+        <nav class="main-nav">
+            <div class="container">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="active">홈</a></li>
+                    <li><a href="pages/best.html">베스트 상품</a></li>
+                    <li><a href="pages/regional.html">지역별 상품</a></li>
+                    <li><a href="pages/category.html">카테고리별 상품</a></li>
+                    <li><a href="pages/event.html">이벤트</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- ============================
+             광고 배너 슬라이더
+        ============================= -->
+        <section class="banner-section">
+            <div class="banner-track" id="bannerTrack">
+
+                <div class="banner-slide" style="background: #111;">
+                    <div class="banner-content">
+                        <span class="banner-tag">NEW</span>
+                        <h2>전국 각지의<br>특별한 굿즈</h2>
+                        <p>당신의 지역을 대표하는 특별한 아이템을 만나보세요</p>
+                        <a href="pages/regional.html" class="banner-btn">지역별 상품 보기</a>
+                    </div>
+                    <div class="banner-deco">지역 굿즈</div>
+                </div>
+
+                <div class="banner-slide" style="background: #222;">
+                    <div class="banner-content">
+                        <span class="banner-tag">BEST</span>
+                        <h2>이달의<br>베스트 상품</h2>
+                        <p>가장 많은 사랑을 받고 있는 인기 굿즈를 만나보세요</p>
+                        <a href="pages/best.html" class="banner-btn">베스트 상품 보기</a>
+                    </div>
+                    <div class="banner-deco">베스트</div>
+                </div>
+
+                <div class="banner-slide" style="background: #333;">
+                    <div class="banner-content">
+                        <span class="banner-tag">EVENT</span>
+                        <h2>특별한<br>이벤트 진행 중</h2>
+                        <p>다양한 할인 혜택과 이벤트를 지금 바로 확인하세요</p>
+                        <a href="pages/event.html" class="banner-btn">이벤트 확인하기</a>
+                    </div>
+                    <div class="banner-deco">이벤트</div>
+                </div>
+
+            </div>
+
+            <!-- 이전/다음 버튼 -->
+            <button class="banner-arrow prev" onclick="moveBanner(-1)" aria-label="이전">&#8249;</button>
+            <button class="banner-arrow next" onclick="moveBanner(1)" aria-label="다음">&#8250;</button>
+
+            <!-- 인디케이터 점 -->
+            <div class="banner-dots" id="bannerDots"></div>
+        </section>
+
+
+        <!-- ============================
+             인기 상품 섹션
+             (API에서 데이터를 불러와 렌더링)
+        ============================= -->
+        <section class="section popular-section">
+            <div class="container">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">인기 상품</h2>
+                        <p class="section-desc">지금 가장 많이 팔리는 굿즈</p>
+                    </div>
+                    <a href="pages/best.html" class="view-all-btn">전체 보기 →</a>
+                </div>
+                <div class="products-grid" id="popularProducts">
+                    <!-- home.js → loadPopularProducts() 가 여기에 상품 카드를 삽입 -->
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ============================
+             지역 바로가기 섹션
+        ============================= -->
+        <section class="section region-section">
+            <div class="container">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">지역별 상품</h2>
+                        <p class="section-desc">원하는 지역의 굿즈를 찾아보세요</p>
+                    </div>
+                    <a href="pages/regional.html" class="view-all-btn">전체 보기 →</a>
+                </div>
+                <div class="region-grid" id="regionGrid">
+                    <!-- home.js → loadRegions() 가 여기에 삽입 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- ============================
+         푸터
+    ============================= -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+
+                <div class="footer-brand">
+                    <h3 class="footer-logo">굿이지</h3>
+                    <p>전국 각지의 특별한 굿즈를<br>한 곳에서 만나보세요</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>쇼핑</h4>
+                    <ul>
+                        <li><a href="pages/best.html">베스트 상품</a></li>
+                        <li><a href="pages/regional.html">지역별 상품</a></li>
+                        <li><a href="pages/category.html">카테고리별 상품</a></li>
+                        <li><a href="pages/event.html">이벤트</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>고객 서비스</h4>
+                    <ul>
+                        <li><a href="#">공지사항</a></li>
+                        <li><a href="#">자주 묻는 질문</a></li>
+                        <li><a href="#">1:1 문의</a></li>
+                        <li><a href="#">교환 / 반품</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>회사 정보</h4>
+                    <ul>
+                        <li><a href="#">회사 소개</a></li>
+                        <li><a href="#">이용약관</a></li>
+                        <li><a href="#">개인정보처리방침</a></li>
+                    </ul>
+                </div>
+
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 굿이지. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- JS 로드 순서 중요: config → api → common → 페이지별 -->
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script src="assets/js/home.js"></script>
+
+</body>
+</html>

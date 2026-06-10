@@ -1,0 +1,70 @@
+{
+  "seoul": {
+    "name": "서울특별시",
+    "file": "sido_seoul.geojson"
+  },
+  "busan": {
+    "name": "부산광역시",
+    "file": "sido_busan.geojson"
+  },
+  "incheon": {
+    "name": "인천광역시",
+    "file": "sido_incheon.geojson"
+  },
+  "daegu": {
+    "name": "대구광역시",
+    "file": "sido_daegu.geojson"
+  },
+  "gwangju": {
+    "name": "광주광역시",
+    "file": "sido_gwangju.geojson"
+  },
+  "daejeon": {
+    "name": "대전광역시",
+    "file": "sido_daejeon.geojson"
+  },
+  "ulsan": {
+    "name": "울산광역시",
+    "file": "sido_ulsan.geojson"
+  },
+  "gyeonggi": {
+    "name": "경기도",
+    "file": "sido_gyeonggi.geojson"
+  },
+  "gangwon": {
+    "name": "강원특별자치도",
+    "file": "sido_gangwon.geojson"
+  },
+  "chungbuk": {
+    "name": "충청북도",
+    "file": "sido_chungbuk.geojson"
+  },
+  "chungnam": {
+    "name": "충청남도",
+    "file": "sido_chungnam.geojson"
+  },
+  "jeonbuk": {
+    "name": "전북특별자치도",
+    "file": "sido_jeonbuk.geojson"
+  },
+  "jeonnam": {
+    "name": "전라남도",
+    "file": "sido_jeonnam.geojson"
+  },
+  "gyeongbuk": {
+    "name": "경상북도",
+    "file": "sido_gyeongbuk.geojson"
+  },
+  "gyeongnam": {
+    "name": "경상남도",
+    "file": "sido_gyeongnam.geojson"
+  },
+  "jeju": {
+    "name": "제주특별자치도",
+    "file": "sido_jeju.geojson"
+  },
+  "sejong": {
+    "name": "세종특별자치시",
+    "file": "sido_sejong.geojson"
+  }
+}

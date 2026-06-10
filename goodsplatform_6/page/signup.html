@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입 - 지역굿즈</title>
+    <!-- 분할된 CSS 파일들 -->
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/search.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="../index.html" class="logo">🏠 지역굿즈</a>
+            <nav class="nav">
+                <a href="products.html" class="nav-link">상품</a>
+                <a href="best-products.html" class="nav-link">베스트 상품</a>
+                <a href="events.html" class="nav-link">이벤트</a>
+                <a href="subscribe.html" class="nav-link">구독하기</a>
+                <a href="contact.html" class="nav-link">문의</a>
+            </nav>
+            <div class="auth">
+                <a href="login.html" class="btn-login">로그인</a>
+                <a href="signup.html" class="btn-signup">회원가입</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="signup-section">
+            <div class="container">
+                <div class="signup-container">
+                    <div class="signup-form-wrapper">
+                        <h2>🎉 회원가입</h2>
+                        <p class="signup-subtitle">지역굿즈와 함께 특별한 여행을 시작하세요</p>
+                        
+                        <form class="signup-form" id="signupForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="name">이름 *</label>
+                                    <input type="text" id="name" name="name" required placeholder="이름을 입력하세요">
+                                </div>
+                                <div class="form-group">
+                                    <label for="nickname">닉네임 *</label>
+                                    <input type="text" id="nickname" name="nickname" required placeholder="닉네임을 입력하세요">
+                                    <button type="button" class="check-btn" id="nicknameCheck">중복확인</button>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">이메일 *</label>
+                                <input type="email" id="email" name="email" required placeholder="이메일을 입력하세요">
+                                <button type="button" class="check-btn" id="emailCheck">중복확인</button>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="password">비밀번호 *</label>
+                                    <input type="password" id="password" name="password" required placeholder="8자 이상 영문, 숫자 조합">
+                                    <div class="password-strength" id="passwordStrength"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirmPassword">비밀번호 확인 *</label>
+                                    <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="비밀번호를 다시 입력하세요">
+                                    <div class="password-match" id="passwordMatch"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="phone">휴대폰 번호 *</label>
+                                    <input type="tel" id="phone" name="phone" required placeholder="010-0000-0000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="birthdate">생년월일</label>
+                                    <input type="date" id="birthdate" name="birthdate">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="address">주소</label>
+                                <input type="text" id="address" name="address" placeholder="주소를 입력하세요">
+                                <button type="button" class="address-btn" id="addressSearch">주소 검색</button>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>관심 지역 (최대 3개)</label>
+                                <div class="interest-regions">
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="서울">
+                                        <span>서울</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="부산">
+                                        <span>부산</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="대구">
+                                        <span>대구</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="인천">
+                                        <span>인천</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="광주">
+                                        <span>광주</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="대전">
+                                        <span>대전</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="울산">
+                                        <span>울산</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="세종">
+                                        <span>세종</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="경기">
+                                        <span>경기</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="강원">
+                                        <span>강원</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="충북">
+                                        <span>충북</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="충남">
+                                        <span>충남</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="전북">
+                                        <span>전북</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="전남">
+                                        <span>전남</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="경북">
+                                        <span>경북</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="경남">
+                                        <span>경남</span>
+                                    </label>
+                                    <label class="region-checkbox">
+                                        <input type="checkbox" name="regions" value="제주">
+                                        <span>제주</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="agreement-section">
+                                <h3>약관 동의</h3>
+                                <label class="agreement-item">
+                                    <input type="checkbox" id="agreeAll" name="agreeAll">
+                                    <span class="checkmark"></span>
+                                    전체 동의
+                                </label>
+                                <label class="agreement-item required">
+                                    <input type="checkbox" name="agreements" value="terms" required>
+                                    <span class="checkmark"></span>
+                                    이용약관 동의 (필수)
+                                    <a href="#" class="view-terms">보기</a>
+                                </label>
+                                <label class="agreement-item required">
+                                    <input type="checkbox" name="agreements" value="privacy" required>
+                                    <span class="checkmark"></span>
+                                    개인정보 처리방침 동의 (필수)
+                                    <a href="#" class="view-terms">보기</a>
+                                </label>
+                                <label class="agreement-item">
+                                    <input type="checkbox" name="agreements" value="marketing">
+                                    <span class="checkmark"></span>
+                                    마케팅 정보 수신 동의 (선택)
+                                    <a href="#" class="view-terms">보기</a>
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="signup-btn">회원가입</button>
+                        </form>
+                        
+                        <div class="login-link">
+                            이미 회원이신가요? <a href="login.html">로그인</a>
+                        </div>
+                    </div>
+                    
+                    <div class="signup-benefits">
+                        <h3>🎁 회원 혜택</h3>
+                        <div class="benefit-cards">
+                            <div class="benefit-card">
+                                <div class="benefit-icon">🎉</div>
+                                <h4>신규 가입 혜택</h4>
+                                <p>첫 주문 시 10% 할인쿠폰</p>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="benefit-icon">💎</div>
+                                <h4>등급별 혜택</h4>
+                                <p>구매 금액에 따른 VIP 등급</p>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="benefit-icon">📦</div>
+                                <h4>무료 배송</h4>
+                                <p>3만원 이상 주문 시 무료배송</p>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="benefit-icon">🎯</div>
+                                <h4>맞춤 추천</h4>
+                                <p>관심 지역 기반 상품 추천</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        .signup-section {
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .signup-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .signup-form-wrapper {
+            background: white;
+            padding: 3rem;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+
+        .signup-form-wrapper h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #000;
+            text-align: center;
+        }
+
+        .signup-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .check-btn, .address-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .check-btn:hover, .address-btn:hover {
+            background: #5a67d8;
+        }
+
+        .password-strength, .password-match {
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            height: 1rem;
+        }
+
+        .password-strength.weak { color: #e53e3e; }
+        .password-strength.medium { color: #dd6b20; }
+        .password-strength.strong { color: #38a169; }
+
+        .password-match.match { color: #38a169; }
+        .password-match.no-match { color: #e53e3e; }
+
+        .interest-regions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .region-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .region-checkbox:hover {
+            border-color: #667eea;
+        }
+
+        .region-checkbox input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.3rem;
+        }
+
+        .region-checkbox input[type="checkbox"]:checked + span {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .agreement-section {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .agreement-section h3 {
+            margin-bottom: 1rem;
+            color: #000;
+        }
+
+        .agreement-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .agreement-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+
+        .agreement-item.required::after {
+            content: '*';
+            color: #e53e3e;
+            margin-left: 0.2rem;
+        }
+
+        .view-terms {
+            margin-left: auto;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .view-terms:hover {
+            text-decoration: underline;
+        }
+
+        .signup-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .signup-btn:hover {
+            background: #333;
+            transform: translateY(-1px);
+        }
+
+        .signup-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 2rem;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .signup-benefits h3 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #000;
+        }
+
+        .benefit-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .benefit-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .benefit-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #000;
+        }
+
+        .benefit-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .signup-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .signup-form-wrapper {
+                padding: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .interest-regions {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+
+    <script>
+        // 비밀번호 강도 체크
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            
+            if (password.length === 0) {
+                strengthDiv.textContent = '';
+                return;
+            }
+            
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            if (strength < 3) {
+                strengthDiv.textContent = '약함';
+                strengthDiv.className = 'password-strength weak';
+            } else if (strength < 4) {
+                strengthDiv.textContent = '보통';
+                strengthDiv.className = 'password-strength medium';
+            } else {
+                strengthDiv.textContent = '강함';
+                strengthDiv.className = 'password-strength strong';
+            }
+        });
+
+        // 비밀번호 확인
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            if (confirmPassword.length === 0) {
+                matchDiv.textContent = '';
+                return;
+            }
+            
+            if (password === confirmPassword) {
+                matchDiv.textContent = '비밀번호가 일치합니다';
+                matchDiv.className = 'password-match match';
+            } else {
+                matchDiv.textContent = '비밀번호가 일치하지 않습니다';
+                matchDiv.className = 'password-match no-match';
+            }
+        });
+
+        // 관심 지역 최대 3개 제한
+        document.querySelectorAll('input[name="regions"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const checked = document.querySelectorAll('input[name="regions"]:checked');
+                if (checked.length > 3) {
+                    this.checked = false;
+                    alert('관심 지역은 최대 3개까지 선택 가능합니다.');
+                }
+            });
+        });
+
+        // 전체 동의 체크박스
+        document.getElementById('agreeAll').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('input[name="agreements"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+
+        // 개별 약관 체크 시 전체 동의 상태 업데이트
+        document.querySelectorAll('input[name="agreements"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const allCheckboxes = document.querySelectorAll('input[name="agreements"]');
+                const checkedCheckboxes = document.querySelectorAll('input[name="agreements"]:checked');
+                document.getElementById('agreeAll').checked = allCheckboxes.length === checkedCheckboxes.length;
+            });
+        });
+
+        // 중복 확인 버튼들
+        document.getElementById('nicknameCheck').addEventListener('click', function() {
+            const nickname = document.getElementById('nickname').value;
+            if (!nickname) {
+                alert('닉네임을 입력해주세요.');
+                return;
+            }
+            alert('사용 가능한 닉네임입니다.');
+        });
+
+        document.getElementById('emailCheck').addEventListener('click', function() {
+            const email = document.getElementById('email').value;
+            if (!email) {
+                alert('이메일을 입력해주세요.');
+                return;
+            }
+            alert('사용 가능한 이메일입니다.');
+        });
+
+        // 주소 검색
+        document.getElementById('addressSearch').addEventListener('click', function() {
+            alert('주소 검색 기능을 연동합니다.');
+        });
+
+        // 약관 보기
+        document.querySelectorAll('.view-terms').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('약관 내용을 확인합니다.');
+            });
+        });
+
+        // 폼 제출
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            
+            // 필수 약관 동의 확인
+            const requiredAgreements = document.querySelectorAll('input[name="agreements"][value="terms"], input[name="agreements"][value="privacy"]');
+            const allRequiredChecked = Array.from(requiredAgreements).every(checkbox => checkbox.checked);
+            
+            if (!allRequiredChecked) {
+                alert('필수 약관에 동의해주세요.');
+                return;
+            }
+            
+            // 비밀번호 확인
+            if (data.password !== data.confirmPassword) {
+                alert('비밀번호가 일치하지 않습니다.');
+                return;
+            }
+            
+            alert('회원가입이 완료되었습니다!');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

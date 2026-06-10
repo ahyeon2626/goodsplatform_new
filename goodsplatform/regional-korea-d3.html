@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한국 지역별 굿즈 플랫폼 - 정확한 지도 버전</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        .hero-gradient {
+            background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+        }
+        
+        .map-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .region {
+            fill: #e5e7eb;
+            stroke: #6b7280;
+            stroke-width: 0.5;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .region:hover {
+            fill: #3b82f6;
+            stroke: #1d4ed8;
+            stroke-width: 1;
+        }
+        
+        .region.selected {
+            fill: #1d4ed8;
+            stroke: #1e40af;
+            stroke-width: 2;
+        }
+        
+        .region-label {
+            pointer-events: none;
+            font-size: 12px;
+            font-weight: 500;
+            fill: #374151;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+        
+        .goods-card {
+            transition: all 0.3s ease;
+        }
+        
+        .goods-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .region-info {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" class="text-2xl font-bold text-blue-600 cursor-pointer hover:text-blue-700 transition duration-300 mr-8">🇰🇷 한국 지역 굿즈</a>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="text-gray-900 hover:text-blue-600 font-medium">홈</a>
+                    <a href="#map" class="text-gray-700 hover:text-blue-600">지역 선택</a>
+                    <a href="#popular" class="text-gray-700 hover:text-blue-600">인기 굿즈</a>
+                    <a href="#special" class="text-gray-700 hover:text-blue-600">특산품</a>
+                </nav>
+                <div class="hidden md:flex flex-1 max-w-lg mx-8">
+                    <div class="relative w-full">
+                        <input type="text" id="search-input" placeholder="지역이나 상품을 검색해보세요" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+                        <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="p-2 text-gray-600 hover:text-pink-600 relative">
+                        ❤️
+                        <span class="hidden absolute -top-1 -right-1 bg-pink-500 text-white rounded-full h-5 w-5 flex items-center justify-center text-xs">0</span>
+                    </button>
+                    <button class="p-2 text-gray-600 hover:text-blue-600 relative">
+                        🛒
+                        <span class="hidden absolute -top-1 -right-1 bg-red-500 text-white rounded-full h-5 w-5 flex items-center justify-center text-xs">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient text-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="text-center relative z-10">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">🇰🇷 한국 지역별 굿즈</h1>
+                <p class="text-xl md:text-2xl mb-8 text-blue-100">전국 각지의 특색있는 굿즈와 특산품을 한눈에</p>
+                <p class="text-lg mb-8 text-blue-200">정확한 행정구역 지도에서 지역을 클릭하여 그 지역만의 특별한 상품들을 만나보세요</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="scrollToMap()" class="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition duration-300">지역 탐색하기</button>
+                    <button onclick="showAllProducts()" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition duration-300">전체 굿즈 보기</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Korea Map Section -->
+    <section id="map" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">🗺️ 지역을 선택해주세요</h2>
+                <p class="text-xl text-gray-600">정확한 행정구역 경계로 그려진 지도에서 원하는 지역을 클릭해보세요</p>
+            </div>
+            
+            <!-- 지도 로딩 상태 -->
+            <div id="map-loading" class="text-center py-12">
+                <div class="loading-spinner"></div>
+                <p class="mt-4 text-gray-600">지도 데이터를 불러오는 중...</p>
+                <p class="text-sm text-gray-500 mt-2">GeoJSON 파일이 없는 경우 샘플 지도가 표시됩니다</p>
+            </div>
+            
+            <!-- D3.js 지도 컨테이너 -->
+            <div id="map-container" class="map-container hidden">
+                <svg id="korea-map" width="800" height="600"></svg>
+            </div>
+            
+            <!-- 샘플 지도 (GeoJSON이 없을 때 표시) -->
+            <div id="sample-map" class="map-container hidden">
+                <svg viewBox="0 0 400 500" class="w-full h-auto" style="max-width: 600px;">
+                    <!-- 기본 SVG 지도 (이전 버전과 동일) -->
+                    <path d="M200,80 L280,90 L290,140 L270,160 L220,150 L200,120 Z" 
+                          class="region-path" data-region="강원도" onclick="selectRegion('강원도')"></path>
+                    <path d="M160,120 L220,110 L200,150 L170,160 L140,140 Z" 
+                          class="region-path" data-region="경기도" onclick="selectRegion('경기도')"></path>
+                    <circle cx="175" cy="135" r="8" class="region-path" data-region="서울" onclick="selectRegion('서울')"></circle>
+                    <!-- 나머지 지역들... -->
+                    <text x="240" y="120" text-anchor="middle" class="text-xs font-medium fill-gray-700">강원도</text>
+                    <text x="180" y="140" text-anchor="middle" class="text-xs font-medium fill-gray-700">경기도</text>
+                    <text x="175" y="130" text-anchor="middle" class="text-xs font-medium fill-white">서울</text>
+                </svg>
+            </div>
+            
+            <!-- 선택된 지역 정보 -->
+            <div id="region-info" class="hidden region-info rounded-xl p-6 max-w-2xl mx-auto mt-8">
+                <h3 id="selected-region-name" class="text-2xl font-bold text-gray-900 mb-2"></h3>
+                <p id="selected-region-desc" class="text-gray-600 mb-4"></p>
+                <div id="selected-region-stats" class="text-sm text-gray-500 mb-4"></div>
+                <button onclick="showRegionProducts()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300 font-medium">
+                    이 지역 굿즈 보기
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Regional Products Section -->
+    <section id="regional-products" class="py-16 bg-gray-50 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 id="region-products-title" class="text-3xl font-bold text-gray-900 mb-4"></h2>
+                <p id="region-products-desc" class="text-gray-600"></p>
+            </div>
+            <div id="region-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 지역별 상품들이 여기에 동적으로 로드됩니다 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Products -->
+    <section id="popular" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">🔥 인기 지역 굿즈</h2>
+                <p class="text-gray-600">전국에서 가장 인기있는 지역 특산품과 굿즈들을 만나보세요</p>
+            </div>
+            <div id="popular-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 인기 상품들이 여기에 동적으로 로드됩니다 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">🇰🇷 한국 지역 굿즈</h3>
+                    <p class="text-gray-400">정확한 행정구역 데이터로 만든 지역별 굿즈 플랫폼</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">지역별 탐색</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" onclick="selectRegionByCode('seoul')" class="hover:text-white">서울 굿즈</a></li>
+                        <li><a href="#" onclick="selectRegionByCode('busan')" class="hover:text-white">부산 굿즈</a></li>
+                        <li><a href="#" onclick="selectRegionByCode('jeju')" class="hover:text-white">제주도 굿즈</a></li>
+                        <li><a href="#" onclick="selectRegionByCode('gangwon')" class="hover:text-white">강원도 굿즈</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">카테고리</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">전통 공예품</a></li>
+                        <li><a href="#" class="hover:text-white">지역 특산품</a></li>
+                        <li><a href="#" class="hover:text-white">기념품</a></li>
+                        <li><a href="#" class="hover:text-white">로컬 푸드</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">데이터 출처</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>행정구역 경계: 국토교통부</li>
+                        <li>지역 정보: 문화체육관광부</li>
+                        <li>특산품 데이터: 농림축산식품부</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 한국 지역 굿즈 플랫폼. 정확한 행정구역 데이터 기반.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 지역별 정보 데이터 (지역 코드 기반)
+        const regionData = {
+            'seoul': { name: '서울특별시', code: 'seoul', description: '대한민국의 수도로, 전통과 현대가 조화를 이루는 도시입니다.' },
+            'busan': { name: '부산광역시', code: 'busan', description: '바다와 산이 어우러진 아름다운 항구도시입니다.' },
+            'daegu': { name: '대구광역시', code: 'daegu', description: '섬유산업의 중심지로, 패션과 전통이 조화를 이루는 도시입니다.' },
+            'incheon': { name: '인천광역시', code: 'incheon', description: '대한민국의 관문 도시로, 국제공항과 항구가 있는 해양도시입니다.' },
+            'gwangju': { name: '광주광역시', code: 'gwangju', description: '예향의 도시로 불리며, 전통 예술과 문화가 발달한 지역입니다.' },
+            'daejeon': { name: '대전광역시', code: 'daejeon', description: '과학기술의 중심도시로, 교육과 연구가 발달한 지역입니다.' },
+            'ulsan': { name: '울산광역시', code: 'ulsan', description: '산업도시이자 고래의 도시로 유명한 해안도시입니다.' },
+            'sejong': { name: '세종특별자치시', code: 'sejong', description: '대한민국의 행정수도로, 계획도시의 특색을 가진 신도시입니다.' },
+            'gyeonggi': { name: '경기도', code: 'gyeonggi', description: '서울을 둘러싸고 있는 도로, 다양한 문화유적과 현대적 시설이 조화를 이룹니다.' },
+            'gangwon': { name: '강원특별자치도', code: 'gangwon', description: '산과 바다가 아름다운 자연의 보고입니다.' },
+            'chungbuk': { name: '충청북도', code: 'chungbuk', description: '내륙의 중심부에 위치한 도로, 깨끗한 자연환경과 농산물이 풍부합니다.' },
+            'chungnam': { name: '충청남도', code: 'chungnam', description: '서해안과 인접한 도로, 젓갈류와 해산물이 유명합니다.' },
+            'jeonbuk': { name: '전라북도', code: 'jeonbuk', description: '맛의 고장으로 유명하며, 전통 음식문화가 발달한 지역입니다.' },
+            'jeonnam': { name: '전라남도', code: 'jeonnam', description: '다도해의 아름다운 섬들과 풍부한 해산물로 유명한 지역입니다.' },
+            'gyeongbuk': { name: '경상북도', code: 'gyeongbuk', description: '천년 고도 경주와 안동의 전통문화가 살아있는 지역입니다.' },
+            'gyeongnam': { name: '경상남도', code: 'gyeongnam', description: '진주, 통영 등 역사와 바다가 어우러진 아름다운 지역입니다.' },
+            'jeju': { name: '제주특별자치도', code: 'jeju', description: '아름다운 자연과 독특한 문화를 가진 섬입니다.' }
+        };
+
+        // 샘플 상품 데이터
+        const sampleProducts = {
+            'seoul': [
+                { name: '전통 한복 키링', price: '12,000원', image: '🥻', description: '전통 한복을 모티브로 한 귀여운 키링' },
+                { name: 'BTS 굿즈 세트', price: '25,000원', image: '🎵', description: 'K-pop 스타 BTS 공식 굿즈 세트' }
+            ],
+            'busan': [
+                { name: '갈매기 인형', price: '15,000원', image: '🐦', description: '부산 갈매기를 형상화한 귀여운 인형' },
+                { name: '해운대 모래 키링', price: '10,000원', image: '🏖️', description: '해운대 해변을 담은 특별한 키링' }
+            ]
+        };
+
+        let currentRegion = '';
+        let koreaData = null;
+        let svg, projection, path;
+
+        // 지도 초기화
+        function initializeMap() {
+            // GeoJSON 데이터 로드 시도
+            d3.json("data/korea-all-regions.geojson")
+                .then(function(data) {
+                    koreaData = data;
+                    drawD3Map(data);
+                })
+                .catch(function(error) {
+                    console.log("GeoJSON 파일을 찾을 수 없습니다. 샘플 지도를 표시합니다.");
+                    showSampleMap();
+                });
+        }
+
+        // D3.js로 실제 지도 그리기
+        function drawD3Map(data) {
+            document.getElementById('map-loading').classList.add('hidden');
+            document.getElementById('map-container').classList.remove('hidden');
+
+            const width = 800;
+            const height = 600;
+
+            svg = d3.select("#korea-map")
+                .attr("width", width)
+                .attr("height", height);
+
+            // 투영법 설정 (한국 중심)
+            projection = d3.geoMercator()
+                .center([127.5, 36.5])  // 한국 중심 좌표
+                .scale(5000)
+                .translate([width / 2, height / 2]);
+
+            path = d3.geoPath().projection(projection);
+
+            // 지역 그리기
+            svg.selectAll(".region")
+                .data(data.features)
+                .enter()
+                .append("path")
+                .attr("class", "region")
+                .attr("d", path)
+                .attr("data-region", d => d.properties.region_code)
+                .on("click", function(event, d) {
+                    selectRegionByCode(d.properties.region_code);
+                })
+                .on("mouseover", function(event, d) {
+                    showTooltip(event, d);
+                })
+                .on("mouseout", hideTooltip);
+
+            // 지역명 라벨 추가
+            svg.selectAll(".region-label")
+                .data(data.features)
+                .enter()
+                .append("text")
+                .attr("class", "region-label")
+                .attr("transform", d => `translate(${path.centroid(d)})`)
+                .text(d => {
+                    const regionInfo = regionData[d.properties.region_code];
+                    return regionInfo ? regionInfo.name : d.properties.region_code;
+                });
+
+            console.log("✅ D3.js 지도가 성공적으로 로드되었습니다!");
+        }
+
+        // 샘플 지도 표시 (GeoJSON이 없을 때)
+        function showSampleMap() {
+            document.getElementById('map-loading').classList.add('hidden');
+            document.getElementById('sample-map').classList.remove('hidden');
+            console.log("📍 샘플 지도를 표시합니다. 실제 데이터를 사용하려면 GeoJSON 파일을 생성하세요.");
+        }
+
+        // 툴팁 기능
+        function showTooltip(event, d) {
+            const regionInfo = regionData[d.properties.region_code];
+            if (regionInfo) {
+                // 간단한 툴팁 표시 (실제로는 더 정교한 툴팁 구현 필요)
+                console.log(`Hover: ${regionInfo.name}`);
+            }
+        }
+
+        function hideTooltip() {
+            // 툴팁 숨기기
+        }
+
+        // 지역 선택 (지역 코드 기반)
+        function selectRegionByCode(regionCode) {
+            if (!regionData[regionCode]) return;
+
+            // 기존 선택 해제
+            d3.selectAll('.region').classed('selected', false);
+            
+            // 새로운 지역 선택
+            d3.selectAll(`[data-region="${regionCode}"]`).classed('selected', true);
+            
+            currentRegion = regionCode;
+            const regionInfo = regionData[regionCode];
+            
+            // 지역 정보 표시
+            document.getElementById('region-info').classList.remove('hidden');
+            document.getElementById('selected-region-name').textContent = regionInfo.name;
+            document.getElementById('selected-region-desc').textContent = regionInfo.description;
+            
+            // 통계 정보 (GeoJSON에서 추가 정보가 있다면)
+            const statsElement = document.getElementById('selected-region-stats');
+            statsElement.textContent = `지역 코드: ${regionCode}`;
+            
+            showRegionProducts();
+        }
+
+        // 기존 함수들
+        function showRegionProducts() {
+            if (!currentRegion) return;
+            
+            const regionInfo = regionData[currentRegion];
+            const products = sampleProducts[currentRegion] || [];
+            
+            document.getElementById('regional-products').classList.remove('hidden');
+            document.getElementById('region-products-title').textContent = `${regionInfo.name} 특산 굿즈`;
+            document.getElementById('region-products-desc').textContent = `${regionInfo.name}만의 특별한 굿즈와 특산품을 만나보세요`;
+            
+            const grid = document.getElementById('region-products-grid');
+            grid.innerHTML = '';
+            
+            if (products.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-500">이 지역의 굿즈 데이터를 준비중입니다.</div>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-xl p-6 shadow-sm goods-card';
+                productCard.innerHTML = `
+                    <div class="text-6xl mb-4 text-center">${product.image}</div>
+                    <h3 class="font-semibold text-gray-900 mb-2">${product.name}</h3>
+                    <p class="text-gray-600 text-sm mb-3">${product.description}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-bold text-blue-600">${product.price}</span>
+                        <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-300 text-sm font-medium">
+                            장바구니
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(productCard);
+            });
+            
+            document.getElementById('regional-products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToMap() {
+            document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showAllProducts() {
+            alert('전체 굿즈 보기 기능을 준비중입니다!');
+        }
+
+        // 검색 기능
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const searchTerm = e.target.value.toLowerCase();
+                
+                for (let regionCode in regionData) {
+                    const region = regionData[regionCode];
+                    if (region.name.includes(searchTerm) || regionCode.includes(searchTerm)) {
+                        selectRegionByCode(regionCode);
+                        scrollToMap();
+                        break;
+                    }
+                }
+            }
+        });
+
+        // 인기 상품 로드
+        function loadPopularProducts() {
+            const grid = document.getElementById('popular-products-grid');
+            const allProducts = [];
+            
+            Object.keys(sampleProducts).forEach(regionCode => {
+                sampleProducts[regionCode].forEach(product => {
+                    allProducts.push({...product, regionCode});
+                });
+            });
+            
+            allProducts.slice(0, 8).forEach(product => {
+                const regionInfo = regionData[product.regionCode];
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-xl p-6 shadow-sm goods-card';
+                productCard.innerHTML = `
+                    <div class="text-6xl mb-4 text-center">${product.image}</div>
+                    <div class="text-xs text-blue-600 font-medium mb-1">${regionInfo ? regionInfo.name : '지역'}</div>
+                    <h3 class="font-semibold text-gray-900 mb-2">${product.name}</h3>
+                    <p class="text-gray-600 text-sm mb-3">${product.description}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-bold text-blue-600">${product.price}</span>
+                        <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-300 text-sm font-medium">
+                            장바구니
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(productCard);
+            });
+        }
+
+        // 페이지 로드 시 실행
+        window.addEventListener('load', function() {
+            initializeMap();
+            loadPopularProducts();
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>상품 상세 - 지역굿즈</title>
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        .product-detail-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            margin-top: 100px;
+        }
+        
+        .product-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .product-image {
+            text-align: center;
+            padding: 3rem;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-image-placeholder {
+            font-size: 8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .product-info h1 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .product-price {
+            font-size: 1.8rem;
+            color: #45b7d1;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        
+        .product-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+        
+        .product-region {
+            background: rgba(69, 183, 209, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #45b7d1;
+        }
+        
+        .product-region h3 {
+            color: #45b7d1;
+            margin: 0 0 0.5rem 0;
+        }
+        
+        .quantity-section {
+            margin-bottom: 2rem;
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+        
+        .qty-btn:hover {
+            background: #f5f5f5;
+            border-color: #45b7d1;
+        }
+        
+        .quantity {
+            font-weight: 600;
+            font-size: 1.2rem;
+            min-width: 50px;
+            text-align: center;
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn-buy-now, .btn-add-cart {
+            flex: 1;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-buy-now {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-buy-now:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+        .btn-add-cart {
+            background: #45b7d1;
+            color: white;
+        }
+        
+        .btn-add-cart:hover {
+            background: #3a9bc1;
+            transform: translateY(-2px);
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #45b7d1;
+            text-decoration: none;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .back-button:hover {
+            color: #3a9bc1;
+        }
+        
+        .related-products {
+            margin-top: 4rem;
+        }
+        
+        .related-products h2 {
+            color: #333;
+            margin-bottom: 2rem;
+        }
+        
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .related-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        
+        .related-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .related-item-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .related-item h4 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .related-item .price {
+            color: #45b7d1;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .product-detail {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .product-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-left">
+                <a href="../index.html" class="logo">🏠 지역굿즈</a>
+                <nav class="nav">
+                    <a href="products.html" class="nav-link">상품</a>
+                    <a href="best-products.html" class="nav-link">베스트 상품</a>
+                    <a href="events.html" class="nav-link">이벤트</a>
+                    <a href="subscribe.html" class="nav-link">구독하기</a>
+                    <a href="contact.html" class="nav-link">문의</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="auth" id="authSection">
+                    <a href="login.html" class="btn-login">로그인</a>
+                    <a href="signup.html" class="btn-signup">회원가입</a>
+                </div>
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <span class="user-nickname" id="userNickname">사용자님</span>
+                    <a href="wishlist.html" class="user-link">❤️ 관심상품</a>
+                    <a href="cart.html" class="user-link">🛒 장바구니</a>
+                    <button class="logout-btn" onclick="logout()">로그아웃</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="product-detail-container">
+        <a href="../index.html" class="back-button">
+            ← 지도로 돌아가기
+        </a>
+        
+        <div class="product-detail">
+            <div class="product-image">
+                <div class="product-image-placeholder" id="productIcon">📦</div>
+                <p>상품 이미지</p>
+            </div>
+            
+            <div class="product-info">
+                <h1 id="productName">상품명</h1>
+                <div class="product-price" id="productPrice">가격</div>
+                <div class="product-description" id="productDescription">
+                    상품 상세 설명이 여기에 표시됩니다.
+                </div>
+                
+                <div class="product-region" id="productRegion">
+                    <h3>🗺️ 원산지</h3>
+                    <p id="regionInfo">지역 정보</p>
+                </div>
+                
+                <div class="quantity-section">
+                    <label><strong>수량:</strong></label>
+                    <div class="quantity-selector">
+                        <button class="qty-btn minus" onclick="changeQuantity(-1)">-</button>
+                        <span class="quantity" id="quantity">1</span>
+                        <button class="qty-btn plus" onclick="changeQuantity(1)">+</button>
+                    </div>
+                </div>
+                
+                <div class="product-actions">
+                    <button class="btn-buy-now" onclick="buyNow()">바로구매</button>
+                    <button class="btn-add-cart" onclick="addToCart()">장바구니 담기</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="related-products">
+            <h2>🎁 같은 지역 다른 상품</h2>
+            <div class="related-grid" id="relatedProducts">
+                <!-- 관련 상품들이 여기에 동적으로 추가됩니다 -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // URL 파라미터에서 상품 정보 가져오기
+        function getProductFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productName = urlParams.get('product');
+            const region = urlParams.get('region');
+            const price = urlParams.get('price');
+            const description = urlParams.get('description');
+            
+            if (productName) {
+                displayProductInfo(productName, region, price, description);
+            } else {
+                // 기본 상품 정보 표시
+                displayProductInfo('샘플 상품', '지역명', '0원', '상품 설명');
+            }
+        }
+        
+        // 상품 정보 표시
+        function displayProductInfo(name, region, price, description) {
+            document.getElementById('productName').textContent = name;
+            document.getElementById('productPrice').textContent = price || '가격 정보 없음';
+            document.getElementById('productDescription').textContent = description || '상품 설명이 없습니다.';
+            document.getElementById('regionInfo').textContent = `${region}의 대표 특산품`;
+            
+            // 상품별 아이콘 설정
+            const productIcons = {
+                '한라봉': '🍊', '흑돼지': '🐷', '녹차': '🍵', '감자': '🥔',
+                '옥수수': '🌽', '산채': '🌿', '쌀': '🌾', '인삼': '🌿',
+                '배': '🍐', '한우': '🐄', '딸기': '🍓', '차류': '🍵',
+                '사과': '🍎', '한약재': '🌿', '전통주': '🍶', '김': '🌊',
+                '유자': '🍋', '한지': '📜', '막걸리': '🍶', '호두': '🥜',
+                '밤': '🌰', '대추': '🟤', '도자기': '🏺', '감귤': '🍊'
+            };
+            
+            const icon = productIcons[name] || '🎁';
+            document.getElementById('productIcon').textContent = icon;
+            
+            // 페이지 제목 업데이트
+            document.title = `${name} - 지역굿즈`;
+            
+            // 관련 상품 로드
+            loadRelatedProducts(region);
+        }
+        
+        // 수량 변경
+        function changeQuantity(change) {
+            const quantityElement = document.getElementById('quantity');
+            let currentQuantity = parseInt(quantityElement.textContent);
+            currentQuantity += change;
+            
+            if (currentQuantity < 1) currentQuantity = 1;
+            if (currentQuantity > 99) currentQuantity = 99;
+            
+            quantityElement.textContent = currentQuantity;
+        }
+        
+        // 바로구매
+        function buyNow() {
+            const productName = document.getElementById('productName').textContent;
+            const quantity = document.getElementById('quantity').textContent;
+            alert(`${productName} ${quantity}개 바로구매 진행합니다!`);
+        }
+        
+        // 장바구니 담기
+        function addToCart() {
+            const productName = document.getElementById('productName').textContent;
+            const quantity = document.getElementById('quantity').textContent;
+            
+            // 장바구니 추가 알림
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: rgba(69, 183, 209, 0.95);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                z-index: 1001;
+                animation: slideInRight 0.3s ease-out;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.8rem;">
+                    <span style="font-size: 1.2rem;">🛒</span>
+                    <span>${productName} ${quantity}개가 장바구니에 추가되었습니다!</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (document.body.contains(notification)) {
+                    document.body.removeChild(notification);
+                }
+            }, 3000);
+        }
+        
+        // 관련 상품 로드
+        function loadRelatedProducts(region) {
+            // 임시 관련 상품 데이터
+            const relatedProducts = [
+                { name: '관련상품1', price: '25,000원', icon: '🎁' },
+                { name: '관련상품2', price: '35,000원', icon: '🎁' },
+                { name: '관련상품3', price: '45,000원', icon: '🎁' }
+            ];
+            
+            const container = document.getElementById('relatedProducts');
+            container.innerHTML = relatedProducts.map(product => `
+                <div class="related-item" onclick="viewProduct('${product.name}', '${region}', '${product.price}')">
+                    <div class="related-item-icon">${product.icon}</div>
+                    <h4>${product.name}</h4>
+                    <div class="price">${product.price}</div>
+                </div>
+            `).join('');
+        }
+        
+        // 관련 상품 보기
+        function viewProduct(name, region, price) {
+            window.location.href = `product-detail.html?product=${encodeURIComponent(name)}&region=${encodeURIComponent(region)}&price=${encodeURIComponent(price)}&description=${encodeURIComponent(region + '의 대표 특산품')}`;
+        }
+        
+        // 페이지 로드 시 실행
+        document.addEventListener('DOMContentLoaded', getProductFromURL);
+    </script>
+</body>
+</html>

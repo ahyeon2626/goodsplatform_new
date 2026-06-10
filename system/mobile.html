@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 모바일 출퇴근 체크</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .mobile-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .employee-info {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .employee-name {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .employee-id {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .current-time {
+            background: rgba(72, 187, 120, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-left: 4px solid #48bb78;
+        }
+
+        .time-display {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #22543d;
+        }
+
+        .attendance-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .attendance-btn {
+            padding: 18px 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .checkin-btn {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(45deg, #f56565, #e53e3e);
+            color: white;
+        }
+
+        .attendance-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .attendance-btn:active {
+            transform: translateY(0);
+        }
+
+        .attendance-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status-message.success {
+            background: linear-gradient(45deg, #c6f6d5, #9ae6b4);
+            color: #22543d;
+        }
+
+        .status-message.error {
+            background: linear-gradient(45dx, #fed7d7, #feb2b2);
+            color: #742a2a;
+        }
+
+        .recent-records {
+            background: rgba(247, 250, 252, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .recent-records h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .record-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .record-date {
+            font-size: 0.9em;
+            color: #4a5568;
+        }
+
+        .record-time {
+            font-size: 0.8em;
+            color: #718096;
+        }
+
+        .record-type {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .record-type.checkin {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .record-type.checkout {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="header">
+            <h1>📱 출퇴근 체크</h1>
+        </div>
+
+        <div class="employee-info">
+            <div class="employee-name" id="employeeName">직원명</div>
+            <div class="employee-id" id="employeeId">직원 ID</div>
+        </div>
+
+        <div class="current-time">
+            <div class="time-display" id="currentTime"></div>
+        </div>
+
+        <div class="status-message" id="statusMessage"></div>
+
+        <div class="attendance-buttons">
+            <button class="attendance-btn checkin-btn" id="checkinBtn">
+                🟢 출근하기
+            </button>
+            <button class="attendance-btn checkout-btn" id="checkoutBtn">
+                🔴 퇴근하기
+            </button>
+        </div>
+
+        <div class="recent-records">
+            <h3>📋 최근 출퇴근 기록</h3>
+            <div id="recentRecords"></div>
+        </div>
+    </div>
+
+    <script>
+        // URL 파라미터에서 직원 정보 추출
+        const urlParams = new URLSearchParams(window.location.search);
+        const employeeId = urlParams.get('id') || 'Unknown';
+        const employeeName = urlParams.get('name') || 'Unknown';
+
+        // DOM 요소
+        const employeeNameEl = document.getElementById('employeeName');
+        const employeeIdEl = document.getElementById('employeeId');
+        const currentTimeEl = document.getElementById('currentTime');
+        const statusMessageEl = document.getElementById('statusMessage');
+        const checkinBtn = document.getElementById('checkinBtn');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const recentRecordsEl = document.getElementById('recentRecords');
+
+        // 직원 정보 표시
+        employeeNameEl.textContent = employeeName;
+        employeeIdEl.textContent = `ID: ${employeeId}`;
+
+        // 현재 시간 업데이트
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('ko-KR', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            currentTimeEl.textContent = timeString;
+        }
+
+        // 1초마다 시간 업데이트
+        setInterval(updateCurrentTime, 1000);
+        updateCurrentTime();
+
+        // 상태 메시지 표시
+        function showStatus(message, type) {
+            statusMessageEl.textContent = message;
+            statusMessageEl.className = `status-message ${type}`;
+            statusMessageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                statusMessageEl.style.display = 'none';
+            }, 3000);
+        }
+
+        // 출퇴근 데이터 저장
+        function saveAttendanceData(type) {
+            const now = new Date();
+            const attendanceRecord = {
+                employeeId: employeeId,
+                employeeName: employeeName,
+                date: now.toISOString().split('T')[0],
+                time: now.toLocaleTimeString('ko-KR'),
+                type: type,
+                timestamp: now.getTime()
+            };
+
+            // localStorage에 저장 (나중에 서버 전송으로 변경 가능)
+            let attendanceData = JSON.parse(localStorage.getItem('attendanceData')) || [];
+            attendanceData.push(attendanceRecord);
+            localStorage.setItem('attendanceData', JSON.stringify(attendanceData));
+
+            return attendanceRecord;
+        }
+
+        // 최근 기록 표시
+        function displayRecentRecords() {
+            const attendanceData = JSON.parse(localStorage.getItem('attendanceData')) || [];
+            const myRecords = attendanceData
+                .filter(record => record.employeeId === employeeId)
+                .sort((a, b) => b.timestamp - a.timestamp)
+                .slice(0, 5);
+
+            if (myRecords.length === 0) {
+                recentRecordsEl.innerHTML = '<p style="text-align: center; color: #718096;">출퇴근 기록이 없습니다.</p>';
+                return;
+            }
+
+            const recordsHTML = myRecords.map(record => `
+                <div class="record-item">
+                    <div class="record-info">
+                        <div class="record-date">${record.date}</div>
+                        <div class="record-time">${record.time}</div>
+                    </div>
+                    <div class="record-type ${record.type === '출근' ? 'checkin' : 'checkout'}">
+                        ${record.type}
+                    </div>
+                </div>
+            `).join('');
+
+            recentRecordsEl.innerHTML = recordsHTML;
+        }
+
+        // 출근 버튼 클릭
+        checkinBtn.addEventListener('click', function() {
+            this.innerHTML = '<div class="loading"></div>출근 처리 중...';
+            this.disabled = true;
+
+            setTimeout(() => {
+                const record = saveAttendanceData('출근');
+                showStatus(`✅ 출근이 완료되었습니다! (${record.time})`, 'success');
+                
+                this.innerHTML = '🟢 출근하기';
+                this.disabled = false;
+                
+                displayRecentRecords();
+            }, 1000);
+        });
+
+        // 퇴근 버튼 클릭
+        checkoutBtn.addEventListener('click', function() {
+            this.innerHTML = '<div class="loading"></div>퇴근 처리 중...';
+            this.disabled = true;
+
+            setTimeout(() => {
+                const record = saveAttendanceData('퇴근');
+                showStatus(`✅ 퇴근이 완료되었습니다! (${record.time})`, 'success');
+                
+                this.innerHTML = '🔴 퇴근하기';
+                this.disabled = false;
+                
+                displayRecentRecords();
+            }, 1000);
+        });
+
+        // 페이지 로드 시 최근 기록 표시
+        displayRecentRecords();
+
+        // 오류 처리
+        if (employeeId === 'Unknown' || employeeName === 'Unknown') {
+            showStatus('⚠️ 직원 정보를 확인할 수 없습니다. QR 코드를 다시 스캔해주세요.', 'error');
+            checkinBtn.disabled = true;
+            checkoutBtn.disabled = true;
+        }
+    </script>
+</body>
+</html>

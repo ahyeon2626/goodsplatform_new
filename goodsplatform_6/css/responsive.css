@@ -1,0 +1,102 @@
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .search-overlay {
+        top: 70px; /* 모바일 헤더 높이 */
+        padding: 1rem;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .search-bar {
+        flex-direction: column;
+        border-radius: 20px;
+    }
+    
+    .search-input, .search-btn {
+        border-radius: 0;
+    }
+    
+    .search-input {
+        border-radius: 20px 20px 0 0;
+    }
+    
+    .search-btn {
+        border-radius: 0 0 20px 20px;
+    }
+    
+    .nav {
+        display: none;
+    }
+    
+    .game-sidebar {
+        display: none;
+    }
+    
+    .fullscreen-map {
+        margin-left: 0;
+        height: calc(100vh - 70px); /* 모바일 헤더 높이 조정 */
+    }
+    
+    .stats {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .map-legend {
+        bottom: 20px;
+        right: 20px;
+        padding: 1rem;
+        font-size: 0.8rem;
+    }
+    
+    .section-title {
+        font-size: 2.2rem;
+    }
+    
+    .category-grid, .region-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .hero-content {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .stats {
+        justify-content: center;
+    }
+    
+    .auth {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .footer-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .search-bar {
+        flex-direction: column;
+        border-radius: 15px;
+    }
+    
+    .search-btn {
+        border-radius: 0 0 15px 15px;
+    }
+    
+    .search-input {
+        border-radius: 15px 15px 0 0;
+    }
+}

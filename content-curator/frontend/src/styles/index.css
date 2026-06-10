@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Pretendard:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 text-gray-900 font-sans;
+  }
+  
+  * {
+    @apply transition-colors duration-200;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform;
+  }
+  
+  .btn-primary {
+    @apply bg-gradient-to-r from-primary-500 to-primary-600 text-white 
+           hover:from-primary-600 hover:to-primary-700 
+           active:scale-95 shadow-soft hover:shadow-glow;
+  }
+  
+  .btn-secondary {
+    @apply bg-white text-primary-600 border-2 border-primary-200
+           hover:bg-primary-50 hover:border-primary-300 active:scale-95;
+  }
+  
+  .btn-outline {
+    @apply bg-transparent border-2 border-gray-300 text-gray-700
+           hover:bg-gray-50 hover:border-primary-500 hover:text-primary-600 active:scale-95;
+  }
+  
+  .card {
+    @apply bg-white rounded-2xl shadow-soft p-6 
+           hover:shadow-xl transition-all duration-300 
+           border border-gray-100;
+  }
+  
+  .card-gradient {
+    @apply bg-gradient-to-br from-white to-primary-50 rounded-2xl shadow-soft p-6 
+           hover:shadow-glow transition-all duration-300;
+  }
+  
+  .badge {
+    @apply px-3 py-1.5 rounded-full text-sm font-semibold inline-flex items-center;
+  }
+  
+  .badge-primary {
+    @apply bg-primary-100 text-primary-700;
+  }
+  
+  .badge-secondary {
+    @apply bg-secondary-100 text-secondary-700;
+  }
+  
+  .badge-accent {
+    @apply bg-accent-100 text-accent-700;
+  }
+  
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary-500 via-primary-600 to-secondary-600 
+           bg-clip-text text-transparent;
+  }
+  
+  .text-gradient-rainbow {
+    @apply bg-gradient-rainbow bg-clip-text text-transparent;
+  }
+  
+  .moment-card {
+    @apply relative overflow-hidden bg-white rounded-2xl shadow-soft 
+           hover:shadow-glow-lg transition-all duration-500 
+           border border-transparent hover:border-primary-200;
+  }
+  
+  .moment-card::before {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-br from-primary-500/5 to-secondary-500/5 
+           opacity-0 transition-opacity duration-500;
+  }
+  
+  .moment-card:hover::before {
+    @apply opacity-100;
+  }
+}

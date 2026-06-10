@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대한민국 5극 3특 권역 지도</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+    #map { width: 100vw; height: 100vh; background: #e8f0f7; }
+
+    #legend {
+      position: absolute;
+      top: 20px; right: 20px;
+      z-index: 1000;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+      padding: 18px 20px;
+      width: 210px;
+    }
+    #legend h2 {
+      font-size: 15px; font-weight: 800; color: #111;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 2px solid #eee;
+    }
+    .section-title {
+      font-size: 11px; font-weight: 700; color: #888;
+      letter-spacing: 0.5px; margin: 10px 0 6px;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 4px 0; font-size: 13px; color: #333; font-weight: 500;
+    }
+    .legend-dot {
+      width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0;
+      border: 1.5px solid rgba(0,0,0,0.12);
+    }
+    .tooltip-custom {
+      background: rgba(0,0,0,0.75); color: white; border: none;
+      border-radius: 6px; font-size: 13px; padding: 5px 10px;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div id="legend">
+  <h2>🗺️ 대한민국 5극 3특</h2>
+
+  <div class="section-title">5극 (광역경제권)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1e88e5"></div>수도권</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#00acc1"></div>중부권</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fb8c00"></div>호남권</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e91e63"></div>대경권</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#43a047"></div>동남권</div>
+
+  <div class="section-title">3특 (특별자치도)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#00796b"></div>강원특별자치도</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7cb342"></div>전북특별자치도</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7b1fa2"></div>제주특별자치도</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const regionInfo = {
+    // 수도권
+    '서울특별시':     { label: '수도권', color: '#1e88e5' },
+    '인천광역시':     { label: '수도권', color: '#1e88e5' },
+    '경기도':         { label: '수도권', color: '#1e88e5' },
+    // 중부권 (대전·세종·충남·충북)
+    '대전광역시':     { label: '중부권', color: '#00acc1' },
+    '세종특별자치시': { label: '중부권', color: '#00acc1' },
+    '충청남도':       { label: '중부권', color: '#00acc1' },
+    '충청북도':       { label: '중부권', color: '#00acc1' },
+    // 호남권 (광주·전남)
+    '광주광역시':     { label: '호남권', color: '#fb8c00' },
+    '전라남도':       { label: '호남권', color: '#fb8c00' },
+    // 대경권 (대구·경북)
+    '대구광역시':     { label: '대경권', color: '#e91e63' },
+    '경상북도':       { label: '대경권', color: '#e91e63' },
+    // 동남권 (부산·울산·경남)
+    '부산광역시':     { label: '동남권', color: '#43a047' },
+    '울산광역시':     { label: '동남권', color: '#43a047' },
+    '경상남도':       { label: '동남권', color: '#43a047' },
+    // 3특
+    '전라북도':           { label: '전북특별자치도', color: '#7cb342' },
+    '전북특별자치도':     { label: '전북특별자치도', color: '#7cb342' },
+    '강원도':             { label: '강원특별자치도', color: '#00796b' },
+    '강원특별자치도':     { label: '강원특별자치도', color: '#00796b' },
+    '제주특별자치도':     { label: '제주특별자치도', color: '#7b1fa2' },
+  };
+
+  const map = L.map('map', { zoomControl: true, maxBoundsViscosity: 1.0 }).setView([36.5, 127.8], 7);
+
+  fetch('https://raw.githubusercontent.com/southkorea/southkorea-maps/master/kostat/2018/json/skorea-provinces-2018-geo.json')
+    .then(res => res.json())
+    .then(data => {
+      const geoLayer = L.geoJSON(data, {
+        style: feature => {
+          const info = regionInfo[feature.properties.name] || { color: '#bbb' };
+          return { fillColor: info.color, fillOpacity: 0.65, color: '#ffffff', weight: 2 };
+        },
+        onEachFeature: (feature, layer) => {
+          const name = feature.properties.name;
+          const info = regionInfo[name] || { label: '미분류' };
+          layer.bindTooltip(
+            `<b>${name}</b><br><span style="color:#aaa;font-size:11px">${info.label}</span>`,
+            { className: 'tooltip-custom', sticky: true }
+          );
+          layer.on({
+            mouseover(e) { e.target.setStyle({ fillOpacity: 0.9, weight: 3 }); },
+            mouseout(e)  { e.target.setStyle({ fillOpacity: 0.65, weight: 2 }); }
+          });
+        }
+      }).addTo(map);
+      const bounds = geoLayer.getBounds();
+      map.fitBounds(bounds);
+      map.setMaxBounds(bounds.pad(0.1));
+    })
+    .catch(() => alert('지도 데이터를 불러오는데 실패했습니다.'));
+
+  const BASE_ZOOM = 7;
+
+  function makeGlampBox(field, unis, budget, color, scale) {
+    const w = Math.round(92 * scale);
+    const fs1 = Math.round(9 * scale);
+    const fs2 = Math.round(8 * scale);
+    const fs3 = Math.round(10 * scale);
+    const pad = Math.round(2 * scale) + 'px ' + Math.round(4 * scale) + 'px';
+    const uniHtml = `<div style="font-size:${fs2}px;color:#000;text-align:center;line-height:1.3;">${unis.join(', ')}</div>`;
+    return L.divIcon({
+      className: '',
+      html: `
+        <div style="background:white;border:1px solid #ddd;border-radius:4px;
+          box-shadow:0 1px 6px rgba(0,0,0,0.15);min-width:${w}px;
+          font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;">
+          <div style="background:${color};color:white;font-size:${fs1}px;font-weight:900;
+            text-align:center;padding:${pad};letter-spacing:0.5px;">G-LAMP</div>
+          <div style="font-size:${fs2}px;font-weight:600;color:#333;text-align:center;
+            padding:${pad};border-bottom:1px solid #eee;">${field}</div>
+          <div style="padding:${pad};border-bottom:1px solid #eee;">${uniHtml}</div>
+          <div style="font-size:${fs3}px;font-weight:800;color:${color};
+            text-align:center;padding:${pad};">${budget}</div>
+        </div>`,
+      iconSize: [w, Math.round(80 * scale)],
+      iconAnchor: [Math.round(w / 2), Math.round(40 * scale)],
+    });
+  }
+
+  const glampBoxes = [
+    // 수도권
+    { field: '수리·통계과학·인공지능', unis: ['서울대','숭실대','이화여대'], budget: '150억', lat: 38.00, lng: 126.55, color: '#1e88e5' },
+    { field: '나노단위과학',           unis: ['서강대'],                     budget: '50억',  lat: 37.40, lng: 126.28, color: '#1e88e5' },
+    { field: '물질·에너지과학',        unis: ['아주대','연세대'],             budget: '100억', lat: 37.20, lng: 127.10, color: '#1e88e5' },
+    { field: '천체·입자·우주과학',     unis: ['경희대'],                     budget: '50억',  lat: 37.75, lng: 127.50, color: '#1e88e5' },
+    // 중부권 (대전·세종·충남·충북)
+    { field: 'DNA·RNA 분자생물학',     unis: ['순천향대'],                   budget: '50억',  lat: 36.70, lng: 126.20, color: '#00acc1' },
+    { field: '천체·입자·우주과학',     unis: ['충남대'],                     budget: '50억',  lat: 36.55, lng: 127.10, color: '#00acc1' },
+    { field: '물질·에너지과학',        unis: ['충북대'],                     budget: '50억',  lat: 36.80, lng: 127.95, color: '#00acc1' },
+    // 동남권 (부산·울산·경남)
+    { field: '지구·해양·대기과학',     unis: ['부산대','국립부경대'],         budget: '100억', lat: 35.50, lng: 129.55, color: '#43a047' },
+    { field: '분자수준과학',           unis: ['경상국립대'],                 budget: '50억',  lat: 35.00, lng: 127.80, color: '#43a047' },
+    { field: '나노단위과학',           unis: ['국립창원대'],                 budget: '50억',  lat: 35.55, lng: 128.55, color: '#43a047' },
+    { field: '원자과학',               unis: ['동아대'],                     budget: '50억',  lat: 34.95, lng: 129.20, color: '#43a047' },
+    // 호남권
+    { field: '뇌·신경과학·기초의학',   unis: ['조선대'],                     budget: '50억',  lat: 35.10, lng: 126.30, color: '#fb8c00' },
+    { field: '물질·에너지과학',        unis: ['전남대'],                     budget: '50억',  lat: 34.60, lng: 126.90, color: '#fb8c00' },
+    // 대경권
+    { field: '진화·종의 다양성',       unis: ['경북대'],                     budget: '50억',  lat: 36.20, lng: 129.20, color: '#e91e63' },
+    // 전북특별자치도
+    { field: '물질·에너지과학',        unis: ['전북대'],                     budget: '50억',  lat: 35.75, lng: 126.70, color: '#7cb342' },
+    // 강원특별자치도
+    { field: 'DNA·RNA 분자생물학',     unis: ['강원대'],                     budget: '50억',  lat: 38.10, lng: 128.60, color: '#00796b' },
+  ];
+
+  let markers = [];
+
+  function updateMarkers() {
+    const scale = Math.min(Math.pow(2, map.getZoom() - BASE_ZOOM), 1.3);
+    markers.forEach(m => map.removeLayer(m));
+    markers = glampBoxes.map(b => {
+      const m = L.marker([b.lat, b.lng], {
+        icon: makeGlampBox(b.field, b.unis, b.budget, b.color, scale),
+        interactive: false
+      }).addTo(map);
+      return m;
+    });
+  }
+
+  updateMarkers();
+  map.on('zoomend', updateMarkers);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+# CORS 헤더 설정 (mod_headers가 활성화된 경우에만)
+<IfModule mod_headers.c>
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
+</IfModule>
+
+# OPTIONS 요청 처리 (mod_rewrite가 활성화된 경우에만)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_METHOD} OPTIONS
+    RewriteRule ^(.*)$ $1 [R=200,L]
+</IfModule>
+
+# PHP 설정 (안전한 설정만)
+<IfModule mod_php.c>
+    php_flag display_errors On
+    php_flag log_errors On
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+</IfModule>

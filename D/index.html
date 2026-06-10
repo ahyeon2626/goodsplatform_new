@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지역 굿즈 - 우리나라 곳곳의 특별한 굿즈를 만나보세요</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>지역굿즈</h1>
+                <span class="logo-subtitle">Korea Local Goods</span>
+            </div>
+            
+            <nav class="nav">
+                <ul class="nav-menu">
+                    <li><a href="#products">상품</a></li>
+                    <li><a href="#best">베스트 상품</a></li>
+                    <li><a href="#events">이벤트</a></li>
+                    <li><a href="#subscribe">구독하기</a></li>
+                    <li><a href="#contact">문의</a></li>
+                </ul>
+            </nav>
+            
+            <div class="user-menu">
+                <a href="#login" class="btn-login">로그인</a>
+                <a href="#signup" class="btn-signup">회원가입</a>
+                <a href="#mypage" class="btn-mypage">마이쇼핑</a>
+            </div>
+            
+            <div class="mobile-menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 섹션 -->
+    <main class="main">
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <h2 class="hero-title">
+                            우리나라 곳곳의<br>
+                            <span class="highlight">특별한 굿즈</span>를<br>
+                            한 곳에서 만나보세요
+                        </h2>
+                        <p class="hero-description">
+                            제주도의 특산품부터 강원도의 수제 공예품까지,<br>
+                            각 지역의 숨겨진 보석 같은 굿즈들을 발견해보세요.
+                        </p>
+                        <div class="hero-buttons">
+                            <button class="btn-primary">지역별 굿즈 둘러보기</button>
+                            <button class="btn-secondary">베스트 상품 보기</button>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-map">
+                        <div class="map-container">
+                            <svg viewBox="0 0 400 500" class="korea-map">
+                                <!-- 한반도 SVG 경로 -->
+                                <path d="M200 50 
+                                        Q180 60 170 80
+                                        Q160 100 155 120
+                                        Q150 140 160 160
+                                        Q170 180 160 200
+                                        Q150 220 155 240
+                                        Q160 260 170 280
+                                        Q180 300 190 320
+                                        Q200 340 210 360
+                                        Q220 380 230 400
+                                        Q240 420 250 440
+                                        Q260 460 270 480
+                                        L280 490
+                                        Q290 485 300 480
+                                        Q310 475 320 470
+                                        Q330 460 340 450
+                                        Q350 440 355 430
+                                        Q360 420 365 410
+                                        Q370 400 375 390
+                                        Q380 380 375 370
+                                        Q370 360 375 350
+                                        Q380 340 375 330
+                                        Q370 320 365 310
+                                        Q360 300 355 290
+                                        Q350 280 345 270
+                                        Q340 260 335 250
+                                        Q330 240 325 230
+                                        Q320 220 315 210
+                                        Q310 200 305 190
+                                        Q300 180 295 170
+                                        Q290 160 285 150
+                                        Q280 140 275 130
+                                        Q270 120 265 110
+                                        Q260 100 255 90
+                                        Q250 80 245 70
+                                        Q240 60 230 55
+                                        Q220 50 210 50
+                                        Z" 
+                                      class="korea-mainland" />
+                                
+                                <!-- 제주도 -->
+                                <circle cx="200" cy="420" r="15" class="jeju-island" />
+                                
+                                <!-- 지역 포인트들 -->
+                                <circle cx="200" cy="100" r="8" class="region-point seoul" data-region="서울" />
+                                <circle cx="250" cy="150" r="6" class="region-point gangwon" data-region="강원도" />
+                                <circle cx="180" cy="200" r="6" class="region-point chungcheong" data-region="충청도" />
+                                <circle cx="220" cy="250" r="6" class="region-point gyeongsang" data-region="경상도" />
+                                <circle cx="160" cy="280" r="6" class="region-point jeolla" data-region="전라도" />
+                                <circle cx="200" cy="420" r="6" class="region-point jeju" data-region="제주도" />
+                            </svg>
+                            
+                            <!-- 지역 정보 툴팁 -->
+                            <div class="region-tooltip" id="tooltip">
+                                <h4 class="tooltip-title"></h4>
+                                <p class="tooltip-desc"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 특징 섹션 -->
+        <section class="features">
+            <div class="container">
+                <h3 class="section-title">왜 우리 플랫폼을 선택해야 할까요?</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🏞️</div>
+                        <h4>지역별 특산품</h4>
+                        <p>각 지역의 고유한 특색을 담은 다양한 굿즈들을 만나보세요</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <h4>수제 공예품</h4>
+                        <p>장인정신이 담긴 퀄리티 높은 수제 공예품들을 제공합니다</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🚚</div>
+                        <h4>안전한 배송</h4>
+                        <p>신선하고 안전한 상태로 전국 어디든 빠르게 배송합니다</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💝</div>
+                        <h4>정기 구독</h4>
+                        <p>매월 새로운 지역의 특별한 굿즈를 받아보는 구독 서비스</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 인기 지역 섹션 -->
+        <section class="popular-regions">
+            <div class="container">
+                <h3 class="section-title">인기 지역 굿즈</h3>
+                <div class="regions-grid">
+                    <div class="region-card">
+                        <div class="region-image jeju-bg"></div>
+                        <h4>제주도</h4>
+                        <p>감귤, 한라봉, 흑돼지 관련 굿즈</p>
+                    </div>
+                    <div class="region-card">
+                        <div class="region-image gangwon-bg"></div>
+                        <h4>강원도</h4>
+                        <p>감자, 옥수수, 수제 공예품</p>
+                    </div>
+                    <div class="region-card">
+                        <div class="region-image gyeongju-bg"></div>
+                        <h4>경주</h4>
+                        <p>전통 공예품, 역사 문화 굿즈</p>
+                    </div>
+                    <div class="region-card">
+                        <div class="region-image busan-bg"></div>
+                        <h4>부산</h4>
+                        <p>해산물, 바다 테마 굿즈</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3>지역굿즈</h3>
+                    <p>우리나라 곳곳의 특별한 굿즈를 한 곳에서</p>
+                </div>
+                <div class="footer-links">
+                    <div class="link-group">
+                        <h4>서비스</h4>
+                        <ul>
+                            <li><a href="#">상품 둘러보기</a></li>
+                            <li><a href="#">구독 서비스</a></li>
+                            <li><a href="#">이벤트</a></li>
+                        </ul>
+                    </div>
+                    <div class="link-group">
+                        <h4>고객지원</h4>
+                        <ul>
+                            <li><a href="#">문의하기</a></li>
+                            <li><a href="#">자주 묻는 질문</a></li>
+                            <li><a href="#">배송 안내</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 지역굿즈. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html> 

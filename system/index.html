@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>위치 기반 근태 관리 시스템</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📍 위치 기반 근태 관리 시스템</h1>
+            <nav>
+                <button id="adminBtn" class="nav-btn active">관리자</button>
+                <button id="employeeBtn" class="nav-btn">출퇴근</button>
+            </nav>
+        </header>
+
+        <!-- 관리자 패널 -->
+        <div id="adminPanel" class="panel">
+            <h2>관리자 대시보드</h2>
+            
+            <!-- 통계 카드 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="totalEmployees">0</div>
+                        <div class="stat-label">총 직원 수</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="todayPresent">0</div>
+                        <div class="stat-label">오늘 출근</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="todayAbsent">0</div>
+                        <div class="stat-label">오늘 결석</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏢</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="currentlyInside">0</div>
+                        <div class="stat-label">현재 재실</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>직원 관리</h3>
+                <div class="employee-form">
+                    <input type="text" id="employeeId" placeholder="직원 ID">
+                    <input type="text" id="employeeName" placeholder="직원 이름">
+                    <input type="text" id="employeeDept" placeholder="부서">
+                    <button id="addEmployee">직원 추가</button>
+                </div>
+                <div id="employeeList" class="employee-list"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>학교 위치 설정</h3>
+                <div class="location-settings">
+                    <div class="location-input-group">
+                        <label>위도:</label>
+                        <input type="number" id="schoolLat" step="0.000001" placeholder="37.5665">
+                    </div>
+                    <div class="location-input-group">
+                        <label>경도:</label>
+                        <input type="number" id="schoolLng" step="0.000001" placeholder="126.9780">
+                    </div>
+                    <div class="location-input-group">
+                        <label>허용 반경(m):</label>
+                        <input type="number" id="schoolRadius" min="50" max="2000" placeholder="500">
+                    </div>
+                    <button id="saveLocation">위치 저장</button>
+                    <button id="getCurrentLocation">현재 위치 가져오기</button>
+                </div>
+                <div id="locationStatus" class="location-status"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>출퇴근 기록 조회</h3>
+                <div class="record-filter">
+                    <input type="date" id="filterDate">
+                    <select id="filterEmployee">
+                        <option value="">전체 직원</option>
+                    </select>
+                    <select id="filterStatus">
+                        <option value="">전체 상태</option>
+                        <option value="출근">출근</option>
+                        <option value="퇴근">퇴근</option>
+                        <option value="결석">결석</option>
+                    </select>
+                    <button id="filterRecords">조회</button>
+                    <button id="exportRecords">CSV 내보내기</button>
+                </div>
+                <div id="recordsTable" class="records-table"></div>
+            </div>
+        </div>
+
+        <!-- 직원 패널 -->
+        <div id="employeePanel" class="panel hidden">
+            <h2>📍 위치 기반 출퇴근</h2>
+            
+            <div class="employee-section">
+                <div class="attendance-form">
+                    <h3>출퇴근 체크</h3>
+                    <div class="employee-input">
+                        <input type="text" id="checkEmployeeId" placeholder="직원 ID 입력">
+                        <input type="text" id="checkEmployeeName" placeholder="직원 이름 입력">
+                    </div>
+                    
+                    <div class="location-info">
+                        <div id="locationDisplay" class="location-display">
+                            <p>📍 위치 정보를 가져오는 중...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="attendance-buttons">
+                        <button id="checkInBtn" class="attendance-btn check-in">🟢 출근</button>
+                        <button id="checkOutBtn" class="attendance-btn check-out">🔴 퇴근</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="employee-section">
+                <h3>최근 출퇴근 기록</h3>
+                <div id="recentRecords" class="recent-records"></div>
+            </div>
+        </div>
+
+        <!-- 상태 메시지 -->
+        <div id="statusMessage" class="status-message"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

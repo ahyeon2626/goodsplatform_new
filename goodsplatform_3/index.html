@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>팔도 특산 굿즈 플랫폼</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6741 50%, #8b4513 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #8b4513, #a0522d);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .header .description {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .map-section {
+            flex: 2;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .info-section {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #8b4513;
+        }
+
+        #map {
+            width: 100%;
+            height: 650px;
+            border: 3px solid #8b4513;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #e6f3ff 0%, #f0f8ff 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #map svg {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .zoom-reset-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #8b4513;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            z-index: 1000;
+            font-size: 18px;
+            font-weight: bold;
+            color: #8b4513;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-reset-btn:hover {
+            background: #8b4513;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .zoom-reset-btn.show {
+            display: flex;
+        }
+
+        .province-info {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .province-info h3 {
+            color: #8b4513;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+
+        .goods-grid {
+            display: grid;
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .goods-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #8b4513;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .goods-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-left-color: #654321;
+        }
+
+        .goods-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .goods-price {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .goods-description {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .stats-section {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            background: linear-gradient(45deg, #8b4513, #a0522d);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            pointer-events: none;
+            font-size: 13px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* 팔도 지역별 스타일 */
+        .province {
+            stroke: #8b4513;
+            stroke-width: 2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .province:hover {
+            stroke: #654321;
+            stroke-width: 3;
+            filter: brightness(1.1);
+        }
+
+        .province.selected {
+            stroke: #2c3e50;
+            stroke-width: 4;
+            filter: brightness(1.2);
+        }
+
+        /* 각 지역별 색상 */
+        .province.giho { fill: #e8f5e8; }
+        .province.chungcheong { fill: #fff2e8; }
+        .province.honam { fill: #e8f0ff; }
+        .province.yeongnam { fill: #ffe8f0; }
+        .province.gwandong { fill: #f0e8ff; }
+        .province.maritime { fill: #e8fff8; }
+
+        .province-label {
+            font-size: 18px;
+            fill: #2c3e50;
+            text-anchor: middle;
+            pointer-events: none;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+        }
+
+        /* 시군구 스타일 */
+        .district {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .district:hover {
+            filter: brightness(1.1);
+        }
+
+        .district.selected {
+            filter: brightness(1.2);
+        }
+
+        /* 툴팁 스타일 */
+        .tooltip {
+            position: absolute;
+            background: rgba(44, 62, 80, 0.95);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transform: translate(-50%, -100%);
+            margin-top: -10px;
+            white-space: nowrap;
+        }
+        
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: rgba(44, 62, 80, 0.95) transparent transparent transparent;
+        }
+
+        .instruction {
+            background: linear-gradient(45deg, #8b4513, #a0522d);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            #map {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ 팔도 특산 굿즈 플랫폼</h1>
+            <div class="subtitle">전통 팔도의 자랑, 특산품과 만나다</div>
+            <div class="description">한반도 전통 팔도 지역의 특색있는 굿즈와 특산품을 만나보세요</div>
+        </div>
+
+        <div class="instruction">
+            📍 팔도를 클릭하면 시군구를 확인할 수 있고, 시군구를 클릭하면 해당 지역의 특산 굿즈를 볼 수 있습니다
+        </div>
+
+        <div class="main-content">
+            <div class="map-section">
+                <h2 class="section-title">🗺️ 팔도 지역 지도</h2>
+                <div id="map">
+                    <div class="zoom-reset-btn" id="resetBtn" title="전체 지도로 돌아가기">✕</div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2 class="section-title">🎁 지역 특산 굿즈</h2>
+                <div id="goods-container">
+                    <div class="province-info">
+                        <h3>🏔️ 지역을 선택해주세요</h3>
+                        <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                            <div style="font-size: 4rem; margin-bottom: 20px;">🗺️</div>
+                            <p>지도에서 원하는 지역을 클릭하면<br>해당 지역의 특산 굿즈를 확인할 수 있습니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-item">
+                <div class="stat-number">6</div>
+                <div class="stat-label">전통 팔도 지역</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">250+</div>
+                <div class="stat-label">시군구</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">36</div>
+                <div class="stat-label">특산 굿즈</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">정통 한국</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 팔도 지역 매핑 (전통 팔도를 현대 행정구역으로)
+        const provinceMappings = {
+            'giho': {
+                name: '경기도',
+                description: '수도권 지역의 전통과 현대가 만나는 곳',
+                regions: ['서울특별시', '경기도', '인천광역시'],
+                color: '#4a7c59'
+            },
+            'chungcheong': {
+                name: '충청도',
+                description: '한반도 중심부의 풍요로운 평야 지역',
+                regions: ['충청남도', '충청북도', '대전광역시', '세종특별자치시'],
+                color: '#c17817'
+            },
+            'honam': {
+                name: '전라도',
+                description: '풍요로운 곡창지대와 서해의 풍미',
+                regions: ['전라남도', '전북특별자치도', '광주광역시'],
+                color: '#2e86ab'
+            },
+            'yeongnam': {
+                name: '경상도',
+                description: '영남대로를 따라 발달한 역사와 문화의 터전',
+                regions: ['경상남도', '경상북도', '부산광역시', '대구광역시', '울산광역시'],
+                color: '#a23b72'
+            },
+            'gwandong': {
+                name: '강원도',
+                description: '백두대간의 청정 자연이 살아있는 고장',
+                regions: ['강원특별자치도'],
+                color: '#7b2cbf'
+            },
+            'maritime': {
+                name: '제주도',
+                description: '신비로운 섬, 제주의 독특한 문화와 자연',
+                regions: ['제주특별자치도'],
+                color: '#06a77d'
+            }
+        };
+
+        // 각 지역별 특산 굿즈 데이터
+        const goodsData = {
+            'giho': [
+                { name: '경복궁 굿즈 세트', price: '25,000원', emoji: '🏰', description: '경복궁 대표 기념품 컬렉션' },
+                { name: '한강 치킨 굿즈', price: '18,000원', emoji: '🍗', description: '한강에서 즐기는 치킨 테마 굿즈' },
+                { name: '이천 쌀 선물세트', price: '35,000원', emoji: '🌾', description: '임금님표 이천쌀 프리미엄' },
+                { name: '수원 화성 모형', price: '22,000원', emoji: '🏯', description: '세계문화유산 수원화성 미니어처' },
+                { name: '인천 차이나타운 굿즈', price: '15,000원', emoji: '🏮', description: '인천 차이나타운 특색 기념품' },
+                { name: '강화 인삼 세트', price: '45,000원', emoji: '🌿', description: '강화도 6년근 고려인삼' }
+            ],
+            'chungcheong': [
+                { name: '청주 직지 굿즈', price: '20,000원', emoji: '📜', description: '직지심체요절 기념 문구 세트' },
+                { name: '부여 백제 굿즈', price: '28,000원', emoji: '👑', description: '백제 문화유산 테마 기념품' },
+                { name: '대전 과학 굿즈', price: '16,000원', emoji: '🔬', description: '대덕연구개발특구 과학 교구' },
+                { name: '공주 밤 선물세트', price: '24,000원', emoji: '🌰', description: '공주 알밤 프리미엄 세트' },
+                { name: '논산 딸기 굿즈', price: '19,000원', emoji: '🍓', description: '논산 설향딸기 테마 상품' },
+                { name: '단양 마늘 세트', price: '26,000원', emoji: '🧄', description: '단양 토종마늘 건강 세트' }
+            ],
+            'honam': [
+                { name: '전주 한옥마을 굿즈', price: '23,000원', emoji: '🏘️', description: '전주 한옥마을 전통 기념품' },
+                { name: '목포 홍어 굿즈', price: '32,000원', emoji: '🐟', description: '목포 전통 홍어 요리 세트' },
+                { name: '순천만 갈대 굿즈', price: '18,000원', emoji: '🌾', description: '순천만 습지 자연 테마 상품' },
+                { name: '광주 비빔밥 세트', price: '27,000원', emoji: '🍚', description: '광주 전통 비빔밥 재료 세트' },
+                { name: '담양 대나무 제품', price: '21,000원', emoji: '🎋', description: '담양 대나무 수공예품' },
+                { name: '보성 녹차 세트', price: '34,000원', emoji: '🍵', description: '보성 유기농 녹차 프리미엄' }
+            ],
+            'yeongnam': [
+                { name: '경주 신라 굿즈', price: '30,000원', emoji: '🏺', description: '천년고도 경주 신라 문화재 기념품' },
+                { name: '부산 자갈치 굿즈', price: '25,000원', emoji: '🐠', description: '부산 자갈치시장 해산물 세트' },
+                { name: '안동 하회탈 굿즈', price: '28,000원', emoji: '🎭', description: '안동 하회탈 전통 공예품' },
+                { name: '대구 약령시 굿즈', price: '24,000원', emoji: '🌿', description: '대구 약령시 전통 한약재 세트' },
+                { name: '울산 고래 굿즈', price: '22,000원', emoji: '🐋', description: '울산 장생포 고래 테마 상품' },
+                { name: '진주 비단 제품', price: '45,000원', emoji: '🧵', description: '진주 전통 비단 수공예품' }
+            ],
+            'gwandong': [
+                { name: '정선 아리랑 굿즈', price: '20,000원', emoji: '🎵', description: '정선아리랑 전통 음악 기념품' },
+                { name: '평창 메밀 세트', price: '26,000원', emoji: '🍜', description: '평창 메밀 100% 국수 세트' },
+                { name: '속초 오징어 굿즈', price: '23,000원', emoji: '🦑', description: '속초 동해 오징어 특산품' },
+                { name: '강릉 커피 세트', price: '32,000원', emoji: '☕', description: '강릉 바리스타 원두 프리미엄' },
+                { name: '영월 한지 제품', price: '18,000원', emoji: '📄', description: '영월 전통 한지 공예품' },
+                { name: '춘천 닭갈비 굿즈', price: '21,000원', emoji: '🍗', description: '춘천 닭갈비 양념 세트' }
+            ],
+            'maritime': [
+                { name: '제주 한라봉 세트', price: '35,000원', emoji: '🍊', description: '제주 프리미엄 한라봉 선물세트' },
+                { name: '제주 흑돼지 굿즈', price: '42,000원', emoji: '🐷', description: '제주 흑돼지 특산품 세트' },
+                { name: '제주 해녀 굿즈', price: '28,000원', emoji: '🤿', description: '제주 해녀 문화 기념품' },
+                { name: '제주 돌하르방 굿즈', price: '19,000원', emoji: '🗿', description: '제주 돌하르방 전통 조각품' },
+                { name: '제주 녹차 세트', price: '30,000원', emoji: '🍃', description: '제주 유기농 녹차 프리미엄' },
+                { name: '제주 마유 화장품', price: '38,000원', emoji: '🐴', description: '제주 마유 천연 화장품 세트' }
+            ]
+        };
+
+        // 전역 변수
+        let svg, g, currentProvince = null, zoom, projection, path;
+        let isZoomed = false;
+        let currentWidth, currentHeight;
+        let currentViewMode = 'province'; // 'province' or 'district'
+        let koreaData = null; // 시도 데이터
+        let districtData = null; // 시군구 데이터
+
+        // 툴팁 생성
+        const tooltip = d3.select("body").append("div")
+            .attr("class", "tooltip")
+            .style("opacity", 0);
+
+        // 시도 코드별 팔도 매핑 (SIG_CD 앞 2자리 기준)
+        const sidoCodeToProvince = {
+            '11': 'giho',        // 서울특별시
+            '26': 'yeongnam',    // 부산광역시
+            '27': 'yeongnam',    // 대구광역시
+            '28': 'giho',        // 인천광역시
+            '29': 'honam',       // 광주광역시
+            '30': 'chungcheong', // 대전광역시
+            '31': 'yeongnam',    // 울산광역시
+            '36': 'chungcheong', // 세종특별자치시
+            '41': 'giho',        // 경기도
+            '51': 'chungcheong', // 강원특별자치도 -> 강원도는 51이 아니라 42
+            '42': 'gwandong',    // 강원도 (실제 코드)
+            '43': 'chungcheong', // 충청북도
+            '44': 'chungcheong', // 충청남도
+            '52': 'honam',       // 전북특별자치도
+            '45': 'honam',       // 전라북도 (실제 코드)
+            '46': 'honam',       // 전라남도
+            '47': 'yeongnam',    // 경상북도
+            '48': 'yeongnam',    // 경상남도
+            '50': 'maritime'     // 제주특별자치도
+        };
+
+        // 시군구 코드를 통해 팔도를 찾는 함수
+        function getProvinceFromDistrictCode(sigCode) {
+            const sidoCode = sigCode.substring(0, 2);
+            return sidoCodeToProvince[sidoCode] || null;
+        }
+
+        // 지도 초기화
+        function initializeMap() {
+            const mapContainer = document.getElementById("map");
+            const containerWidth = mapContainer.clientWidth;
+            const containerHeight = mapContainer.clientHeight;
+            
+            currentWidth = containerWidth > 0 ? containerWidth : 800;
+            currentHeight = containerHeight > 0 ? containerHeight : 600;
+
+            svg = d3.select("#map")
+                .append("svg")
+                .attr("width", "100%")
+                .attr("height", "100%")
+                .attr("viewBox", `0 0 ${currentWidth} ${currentHeight}`)
+                .style("background", "transparent");
+
+            // Zoom behavior 정의
+            zoom = d3.zoom()
+                .scaleExtent([1, 8])
+                .on("zoom", function(event) {
+                    g.attr("transform", event.transform);
+                });
+
+            svg.call(zoom);
+
+            g = svg.append("g");
+
+            // 백그라운드 클릭 시 줌아웃 또는 팔도 화면으로 돌아가기
+            svg.on("click", function(event) {
+                if (event.target === this) {
+                    if (currentViewMode === 'district') {
+                        showProvinceView();
+                    } else if (isZoomed) {
+                        resetZoom();
+                    }
+                }
+            });
+
+            // 시도 및 시군구 데이터 로드
+            loadMapData(currentWidth, currentHeight);
+        }
+
+        // 지도 데이터 로드 (시도 및 시군구)
+        function loadMapData(width, height) {
+            console.log("🔄 지도 데이터 로딩 시작...");
+            
+            // D3 라이브러리 확인
+            if (typeof d3 === 'undefined') {
+                console.error("❌ D3.js 라이브러리가 로드되지 않았습니다!");
+                document.getElementById("map").innerHTML = 
+                    '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #e74c3c;"><div style="text-align: center;"><div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div><p><strong>D3.js 라이브러리 오류</strong><br>인터넷 연결을 확인해주세요.</p></div></div>';
+                return;
+            }
+            
+            // 로딩 메시지 표시
+            document.getElementById("map").innerHTML = 
+                '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;"><div style="text-align: center;"><div style="font-size: 2rem; margin-bottom: 10px;">🗺️</div><p>지도 데이터를 불러오는 중...</p><p style="font-size: 0.9rem; margin-top: 5px; color: #999;">서버: http://localhost:8000</p></div></div>';
+            
+            // 개별 파일 로딩으로 변경하여 더 자세한 오류 확인
+            console.log("📂 시도 데이터 로딩 중...");
+            d3.json("TL_SCCO_CTPRVN.json")
+                .then(function(ctprvnData) {
+                    console.log("✅ 시도 데이터 로드 완료:", ctprvnData.features?.length || 0, "개 항목");
+                    koreaData = ctprvnData;
+                    
+                    console.log("📂 시군구 데이터 로딩 중...");
+                    return d3.json("TL_SCCO_SIG.json");
+                })
+                .then(function(sigData) {
+                    console.log("✅ 시군구 데이터 로드 완료:", sigData.features?.length || 0, "개 항목");
+                    districtData = sigData;
+                    
+                    // 로딩 메시지 제거
+                    document.getElementById("map").innerHTML = '';
+                    
+                    // 데이터 유효성 검사
+                    if (!koreaData || !koreaData.features || koreaData.features.length === 0) {
+                        throw new Error("시도 데이터가 비어있습니다");
+                    }
+                    
+                    if (!districtData || !districtData.features || districtData.features.length === 0) {
+                        throw new Error("시군구 데이터가 비어있습니다");
+                    }
+                    
+                    console.log("🗺️ 지도 설정 중...");
+                    
+                    // 투영법 설정
+                    projection = d3.geoMercator()
+                        .center([127.5, 35.8])
+                        .scale(Math.min(width, height) * 6)
+                        .translate([width/2, height/2]);
+
+                    path = d3.geoPath().projection(projection);
+                    
+                    console.log("🎨 지도 렌더링 시작...");
+                    // 초기에는 팔도 화면 표시
+                    showProvinceView();
+                    
+                })
+                .catch(function(error) {
+                    console.error("❌ 지도 데이터 로드 실패:", error);
+                    
+                    let errorMessage = "알 수 없는 오류가 발생했습니다";
+                    let solution = "콘솔(F12)에서 자세한 오류를 확인하세요";
+                    
+                    if (error.message && error.message.includes("404")) {
+                        errorMessage = "JSON 파일을 찾을 수 없습니다";
+                        solution = "http://localhost:8000에서 파일을 확인하세요";
+                    } else if (error.message && error.message.includes("CORS")) {
+                        errorMessage = "CORS 정책 오류입니다";
+                        solution = "로컬 웹서버(http://localhost:8000)를 사용하세요";
+                    } else if (error.message && error.message.includes("SyntaxError")) {
+                        errorMessage = "JSON 파일 형식 오류입니다";
+                        solution = "JSON 파일의 구문을 확인하세요";
+                    }
+                    
+                    document.getElementById("map").innerHTML = 
+                        `<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #e74c3c;">
+                            <div style="text-align: center; max-width: 400px; padding: 20px;">
+                                <div style="font-size: 2rem; margin-bottom: 15px;">⚠️</div>
+                                <h3 style="margin-bottom: 10px; color: #c0392b;">지도 데이터 로딩 실패</h3>
+                                <p style="margin-bottom: 8px; font-weight: bold;">${errorMessage}</p>
+                                <p style="font-size: 0.9rem; color: #7f8c8d; margin-bottom: 15px;">${solution}</p>
+                                <button onclick="location.reload()" style="padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                                    🔄 새로고침
+                                </button>
+                            </div>
+                        </div>`;
+                });
+        }
+
+        // 팔도 화면 표시
+        function showProvinceView() {
+            try {
+                currentViewMode = 'province';
+                
+                // SVG 요소 확인
+                if (!svg) {
+                    console.error("❌ SVG 요소가 없습니다!");
+                    return;
+                }
+                
+                // g 요소 생성 또는 가져오기
+                if (!g || g.empty()) {
+                    g = svg.append("g").attr("class", "map-container");
+                    console.log("📐 새로운 g 요소 생성");
+                } else {
+                    console.log("📐 기존 g 요소 재사용");
+                }
+                
+                g.selectAll("*").remove(); // 기존 요소 모두 제거
+                
+                // 데이터 유효성 재확인
+                if (!koreaData || !koreaData.features) {
+                    console.error("❌ 지도 데이터가 없습니다!");
+                    return;
+                }
+                
+                console.log("🎨 시도 데이터 렌더링 시작...", koreaData.features.length, "개 시도");
+                
+                // 각 시도를 개별적으로 렌더링
+                let successCount = 0;
+                koreaData.features.forEach((feature, index) => {
+                    try {
+                        const ctpKorNm = feature.properties.CTP_KOR_NM;
+                        const ctpCode = feature.properties.CTPRVN_CD;
+                        
+                        if (!ctpKorNm) {
+                            console.warn("⚠️ 시도명이 없는 데이터:", feature.properties);
+                            return;
+                        }
+                        
+                        console.log(`📍 렌더링 중 [${index + 1}/${koreaData.features.length}]:`, ctpKorNm, "코드:", ctpCode);
+                
+                // 시도별 색상 매핑 (기본 색상들)
+                const colors = [
+                    '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6',
+                    '#1abc9c', '#e67e22', '#34495e', '#f1c40f', '#27ae60',
+                    '#8e44ad', '#16a085', '#d35400', '#c0392b', '#2980b9',
+                    '#7f8c8d', '#95a5a6'
+                ];
+                
+                const colorIndex = index % colors.length;
+                const fillColor = colors[colorIndex];
+                
+                // 지도 경로 생성 및 추가
+                const pathElement = g.append("path")
+                    .datum(feature)
+                    .attr("class", "province-path")
+                    .attr("d", path)
+                    .style("fill", fillColor)
+                    .style("stroke", "#ffffff")
+                    .style("stroke-width", "1.5px")
+                    .style("opacity", 0.8)
+                    .style("cursor", "pointer")
+                    .on("mouseenter", function(event, d) {
+                        d3.select(this)
+                            .style("opacity", 1)
+                            .style("stroke-width", "2px");
+                        
+                        // 툴팁 표시
+                        const tooltip = d3.select("body").append("div")
+                            .attr("class", "map-tooltip")
+                            .style("position", "absolute")
+                            .style("background", "rgba(0,0,0,0.8)")
+                            .style("color", "white")
+                            .style("padding", "8px 12px")
+                            .style("border-radius", "4px")
+                            .style("font-size", "14px")
+                            .style("pointer-events", "none")
+                            .style("z-index", "1000")
+                            .html(`<strong>${ctpKorNm}</strong>`)
+                            .style("left", (event.pageX + 10) + "px")
+                            .style("top", (event.pageY - 10) + "px");
+                    })
+                    .on("mouseleave", function(event, d) {
+                        d3.select(this)
+                            .style("opacity", 0.8)
+                            .style("stroke-width", "1.5px");
+                        
+                        // 툴팁 제거
+                        d3.selectAll(".map-tooltip").remove();
+                    })
+                    .on("click", function(event, d) {
+                        console.log("클릭된 시도:", ctpKorNm);
+                        
+                        // 시도 정보 표시
+                        const infoContainer = document.getElementById("goods-container");
+                        infoContainer.innerHTML = `
+                            <div class="province-info">
+                                <h3>📍 ${ctpKorNm}</h3>
+                                <p style="color: #7f8c8d; margin-bottom: 15px;">
+                                    ${ctpKorNm}의 상세 정보를 준비 중입니다.
+                                </p>
+                                <div style="text-align: center; padding: 20px;">
+                                    <div style="font-size: 3rem; margin-bottom: 10px;">🏛️</div>
+                                    <p style="font-size: 16px;">지역 특산품 정보가 곧 업데이트됩니다!</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                // 시도명 라벨 추가
+                const centroid = path.centroid(feature);
+                if (!isNaN(centroid[0]) && !isNaN(centroid[1])) {
+                    g.append("text")
+                        .attr("x", centroid[0])
+                        .attr("y", centroid[1])
+                        .attr("text-anchor", "middle")
+                        .attr("dominant-baseline", "middle")
+                        .style("font-family", "Arial, sans-serif")
+                        .style("font-size", "12px")
+                        .style("font-weight", "bold")
+                        .style("fill", "#2c3e50")
+                        .style("pointer-events", "none")
+                        .style("text-shadow", "1px 1px 2px rgba(255,255,255,0.8)")
+                        .text(ctpKorNm.replace(/특별시|광역시|특별자치시|도|특별자치도/g, ''));
+                        
+                        successCount++;
+                    } catch (error) {
+                        console.error("❌ 시도 렌더링 오류:", ctpKorNm, error);
+                    }
+                });
+                
+                console.log(`✅ 시도 지도 렌더링 완료: ${successCount}/${koreaData.features.length}개 성공`);
+                
+                // X 버튼 숨기기
+                document.getElementById("resetBtn").classList.remove("show");
+                
+            } catch (error) {
+                console.error("❌ showProvinceView 오류:", error);
+                document.getElementById("map").innerHTML = 
+                    '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #e74c3c;"><div style="text-align: center;"><div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div><p><strong>지도 렌더링 오류</strong><br>브라우저 콘솔을 확인해주세요.</p></div></div>';
+            }
+        }
+
+        // 팔도 렌더링
+        function renderProvinces(provinceGroups) {
+            // 팔도별로 통합된 지역 생성 및 렌더링
+            Object.keys(provinceGroups).forEach(provinceId => {
+                const features = provinceGroups[provinceId];
+                const mapping = provinceMappings[provinceId];
+                
+                if (features.length === 0) return;
+
+                // 각 시도를 개별적으로 그리되 동일한 팔도로 취급
+                features.forEach(feature => {
+                    const provincePath = g.append("path")
+                        .datum(feature)
+                        .attr("class", `province ${provinceId}`)
+                        .attr("data-region", provinceId)
+                        .attr("data-sido", feature.properties.CTP_KOR_NM)
+                        .attr("d", path)
+                        .style("fill", mapping.color)
+                        .style("opacity", 0.7)
+                        .on("mouseenter", function(event) {
+                            // 같은 팔도의 모든 시도 하이라이트
+                            g.selectAll(`.province.${provinceId}`)
+                                .style("opacity", 0.9)
+                                .style("stroke-width", "3px");
+                            
+                            tooltip.transition()
+                                .duration(200)
+                                .style("opacity", .9);
+                            tooltip.html(`
+                                <strong>${mapping.name}</strong><br/>
+                                <em>${feature.properties.CTP_KOR_NM}</em><br/>
+                                ${mapping.description}<br/>
+                                <em>클릭하여 시군구 보기</em>
+                            `)
+                                .style("left", (event.pageX + 10) + "px")
+                                .style("top", (event.pageY - 28) + "px");
+                        })
+                        .on("mouseleave", function(event) {
+                            if (!d3.select(this).classed("selected")) {
+                                g.selectAll(`.province.${provinceId}`)
+                                    .style("opacity", 0.7)
+                                    .style("stroke-width", "2px");
+                            }
+                            
+                            tooltip.transition()
+                                .duration(200)
+                                .style("opacity", 0);
+                        })
+                        .on("click", function(event) {
+                            event.stopPropagation();
+                            
+                            // 팔도 클릭 시 시군구 화면으로 전환
+                            showDistrictView(provinceId);
+                        });
+                });
+
+                // 팔도 이름 라벨 추가 (중심점 계산)
+                if (features.length > 0) {
+                    // 팔도에 속한 모든 시도의 중심점 계산
+                    let totalCentroidX = 0;
+                    let totalCentroidY = 0;
+                    let validCentroids = 0;
+
+                    features.forEach(feature => {
+                        const centroid = path.centroid(feature);
+                        if (!isNaN(centroid[0]) && !isNaN(centroid[1])) {
+                            totalCentroidX += centroid[0];
+                            totalCentroidY += centroid[1];
+                            validCentroids++;
+                        }
+                    });
+
+                    if (validCentroids > 0) {
+                        const avgCentroidX = totalCentroidX / validCentroids;
+                        const avgCentroidY = totalCentroidY / validCentroids;
+
+                        g.append("text")
+                            .attr("class", "province-label")
+                            .attr("x", avgCentroidX)
+                            .attr("y", avgCentroidY)
+                            .attr("text-anchor", "middle")
+                            .style("font-size", "18px")
+                            .style("fill", "#2c3e50")
+                            .style("font-weight", "bold")
+                            .style("text-shadow", "2px 2px 4px rgba(255,255,255,0.8)")
+                            .style("pointer-events", "none")
+                            .text(mapping.name);
+                    }
+                }
+            });
+
+            console.log("팔도 지도 렌더링 완료");
+        }
+
+        // 시군구 화면 표시
+        function showDistrictView(provinceId) {
+            currentViewMode = 'district';
+            currentProvince = provinceId;
+            g.selectAll("*").remove(); // 기존 요소 모두 제거
+            
+            // 해당 팔도에 속하는 시군구 필터링
+            const provinceDistricts = districtData.features.filter(feature => {
+                const sigCode = feature.properties.SIG_CD;
+                const districtProvince = getProvinceFromDistrictCode(sigCode);
+                return districtProvince === provinceId;
+            });
+
+            console.log(`${provinceMappings[provinceId].name} 시군구 ${provinceDistricts.length}개 표시`);
+
+            renderDistricts(provinceDistricts, provinceId);
+            selectProvince(provinceId);
+            
+            // 해당 팔도 영역으로 줌인 (화면에 꽉 차게)
+            zoomToProvinceDistricts(provinceDistricts);
+            
+            // X 버튼 표시
+            document.getElementById("resetBtn").classList.add("show");
+        }
+
+        // 시군구 렌더링
+        function renderDistricts(districts, provinceId) {
+            const mapping = provinceMappings[provinceId];
+            
+            districts.forEach(feature => {
+                const districtPath = g.append("path")
+                    .datum(feature)
+                    .attr("class", `district ${provinceId}`)
+                    .attr("data-region", provinceId)
+                    .attr("data-district", feature.properties.SIG_KOR_NM)
+                    .attr("d", path)
+                    .style("fill", mapping.color)
+                    .style("opacity", 0.6)
+                    .style("stroke", "#8b4513")
+                    .style("stroke-width", "1px")
+                    .on("mouseenter", function(event) {
+                        d3.select(this)
+                            .style("opacity", 0.9)
+                            .style("stroke-width", "2px");
+                        
+                        tooltip.transition()
+                            .duration(200)
+                            .style("opacity", .9);
+                        tooltip.html(`
+                            <strong>${feature.properties.SIG_KOR_NM}</strong><br/>
+                            <em>${mapping.name}</em>
+                        `)
+                            .style("left", (event.pageX + 10) + "px")
+                            .style("top", (event.pageY - 28) + "px");
+                    })
+                    .on("mouseleave", function(event) {
+                        d3.select(this)
+                            .style("opacity", 0.6)
+                            .style("stroke-width", "1px");
+                        
+                        tooltip.transition()
+                            .duration(200)
+                            .style("opacity", 0);
+                    })
+                    .on("click", function(event) {
+                        event.stopPropagation();
+                        
+                        // 시군구 클릭 시 해당 팔도의 굿즈 표시
+                        selectProvince(provinceId);
+                        
+                        // 선택된 시군구 하이라이트
+                        g.selectAll(".district")
+                            .style("opacity", 0.6)
+                            .style("stroke-width", "1px");
+                        
+                        d3.select(this)
+                            .style("opacity", 1)
+                            .style("stroke-width", "3px");
+                    });
+
+
+            });
+
+            console.log("시군구 지도 렌더링 완료");
+        }
+
+        // 지역 선택
+        function selectProvince(provinceId) {
+            currentProvince = provinceId;
+            updateGoodsDisplay(provinceId);
+        }
+
+        // 굿즈 정보 업데이트
+        function updateGoodsDisplay(provinceId) {
+            const mapping = provinceMappings[provinceId];
+            const goods = goodsData[provinceId] || [];
+            const container = document.getElementById("goods-container");
+            
+            if (goods.length === 0) {
+                container.innerHTML = `
+                    <div class="province-info">
+                        <h3>📦 ${mapping.name}</h3>
+                        <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🏗️</div>
+                            <p>준비 중인 특산 굿즈가 있습니다!</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="province-info">
+                    <h3>🎁 ${mapping.name} 특산 굿즈</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 15px; text-align: center;">${mapping.description}</p>
+                    <div class="goods-grid">
+                        ${goods.map(item => `
+                            <div class="goods-item">
+                                <div class="goods-name">${item.emoji} ${item.name}</div>
+                                <div class="goods-price">${item.price}</div>
+                                <div class="goods-description">${item.description}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 특정 팔도로 줌인 (화면에 꽉 차게) - 시도 데이터 기반
+        function zoomToProvince(features) {
+            if (!features || features.length === 0) return;
+
+            // 해당 팔도의 모든 시도를 포함하는 경계 계산
+            let bounds = [[Infinity, Infinity], [-Infinity, -Infinity]];
+            
+            features.forEach(feature => {
+                const featureBounds = path.bounds(feature);
+                if (featureBounds[0][0] < bounds[0][0]) bounds[0][0] = featureBounds[0][0];
+                if (featureBounds[0][1] < bounds[0][1]) bounds[0][1] = featureBounds[0][1];
+                if (featureBounds[1][0] > bounds[1][0]) bounds[1][0] = featureBounds[1][0];
+                if (featureBounds[1][1] > bounds[1][1]) bounds[1][1] = featureBounds[1][1];
+            });
+
+            // 지역의 중심점 계산
+            const dx = bounds[1][0] - bounds[0][0];
+            const dy = bounds[1][1] - bounds[0][1];
+            const x = (bounds[0][0] + bounds[1][0]) / 2;
+            const y = (bounds[0][1] + bounds[1][1]) / 2;
+            
+            // 화면에 꽉 차도록 확대 비율 계산 (여백 최소화)
+            const scale = Math.min(currentWidth / dx, currentHeight / dy) * 0.95;
+            
+            // 화면 중앙에 위치하도록 계산
+            const translate = [currentWidth / 2 - scale * x, currentHeight / 2 - scale * y];
+            
+            // 부드러운 줌 애니메이션
+            svg.transition()
+                .duration(1000)
+                .call(
+                    zoom.transform,
+                    d3.zoomIdentity.translate(translate[0], translate[1]).scale(scale)
+                );
+            
+            isZoomed = true;
+            
+            // X 버튼 표시
+            document.getElementById('resetBtn').classList.add('show');
+        }
+
+        // 특정 팔도의 시군구들로 줌인 (화면에 꽉 차게) - 시군구 데이터 기반
+        function zoomToProvinceDistricts(districts) {
+            if (!districts || districts.length === 0) return;
+
+            // 해당 팔도의 모든 시군구를 포함하는 경계 계산
+            let bounds = [[Infinity, Infinity], [-Infinity, -Infinity]];
+            
+            districts.forEach(feature => {
+                const featureBounds = path.bounds(feature);
+                if (featureBounds[0][0] < bounds[0][0]) bounds[0][0] = featureBounds[0][0];
+                if (featureBounds[0][1] < bounds[0][1]) bounds[0][1] = featureBounds[0][1];
+                if (featureBounds[1][0] > bounds[1][0]) bounds[1][0] = featureBounds[1][0];
+                if (featureBounds[1][1] > bounds[1][1]) bounds[1][1] = featureBounds[1][1];
+            });
+
+            // 지역의 중심점 계산
+            const dx = bounds[1][0] - bounds[0][0];
+            const dy = bounds[1][1] - bounds[0][1];
+            const x = (bounds[0][0] + bounds[1][0]) / 2;
+            const y = (bounds[0][1] + bounds[1][1]) / 2;
+            
+            // 화면에 꽉 차도록 확대 비율 계산 (여백 최소화)
+            const scale = Math.min(currentWidth / dx, currentHeight / dy) * 0.95;
+            
+            // 화면 중앙에 위치하도록 계산
+            const translate = [currentWidth / 2 - scale * x, currentHeight / 2 - scale * y];
+            
+            // 부드러운 줌 애니메이션
+            svg.transition()
+                .duration(1000)
+                .call(
+                    zoom.transform,
+                    d3.zoomIdentity.translate(translate[0], translate[1]).scale(scale)
+                );
+            
+            isZoomed = true;
+            
+            // X 버튼 표시
+            document.getElementById('resetBtn').classList.add('show');
+        }
+
+        // 원래 크기로 줌아웃 또는 팔도 화면으로 돌아가기
+        function resetZoom() {
+            if (currentViewMode === 'district') {
+                // 시군구 화면에서 팔도 화면으로 돌아가기
+                currentViewMode = 'province';
+                
+                // 줌 원상복구
+                svg.transition()
+                    .duration(800)
+                    .call(
+                        zoom.transform,
+                        d3.zoomIdentity
+                    );
+                
+                isZoomed = false;
+                g.selectAll("*").remove(); // 기존 요소 모두 제거
+                loadMapData(currentWidth, currentHeight); // 팔도 화면 다시 로드
+                
+                // X 버튼 숨기기
+                document.getElementById('resetBtn').classList.remove('show');
+                
+                // 굿즈 표시 초기화
+                const container = document.getElementById("goods-container");
+                container.innerHTML = `
+                    <div class="province-info">
+                        <h3>🏔️ 지역을 선택해주세요</h3>
+                        <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                            <div style="font-size: 4rem; margin-bottom: 20px;">🗺️</div>
+                            <p>지도에서 원하는 지역을 클릭하면<br>해당 지역의 시군구를 확인할 수 있습니다.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 팔도 화면에서 전체 지도로 줌아웃
+                svg.transition()
+                    .duration(800)
+                    .call(
+                        zoom.transform,
+                        d3.zoomIdentity
+                    );
+                
+                isZoomed = false;
+                
+                // X 버튼 숨기기
+                document.getElementById('resetBtn').classList.remove('show');
+                
+                // 모든 지역의 선택 해제
+                g.selectAll(".province")
+                    .classed("selected", false)
+                    .style("opacity", 0.7)
+                    .style("stroke-width", "2px");
+                
+                currentProvince = null;
+                
+                // 굿즈 표시 초기화
+                const container = document.getElementById("goods-container");
+                container.innerHTML = `
+                    <div class="province-info">
+                        <h3>🏔️ 지역을 선택해주세요</h3>
+                        <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                            <div style="font-size: 4rem; margin-bottom: 20px;">🗺️</div>
+                            <p>지도에서 원하는 지역을 클릭하면<br>해당 지역의 시군구를 확인할 수 있습니다.</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // 페이지 로드 시 지도 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM이 완전히 렌더링될 때까지 조금 기다린 후 지도 초기화
+            setTimeout(function() {
+                initializeMap();
+            }, 100);
+            
+            // X 버튼 클릭 이벤트
+            document.getElementById('resetBtn').addEventListener('click', function(event) {
+                event.stopPropagation();
+                resetZoom();
+            });
+        });
+
+        // 창 크기 변경 시 지도 재조정
+        window.addEventListener('resize', function() {
+            if (svg) {
+                const mapContainer = document.getElementById("map");
+                const containerWidth = mapContainer.clientWidth;
+                const containerHeight = mapContainer.clientHeight;
+                
+                currentWidth = containerWidth > 0 ? containerWidth : 800;
+                currentHeight = containerHeight > 0 ? containerHeight : 600;
+                
+                svg.attr("viewBox", `0 0 ${currentWidth} ${currentHeight}`);
+                
+                if (projection) {
+                    projection
+                        .scale(Math.min(currentWidth, currentHeight) * 6)
+                        .translate([currentWidth/2, currentHeight/2]);
+                    
+                    // 현재 뷰에 따라 다시 렌더링
+                    if (currentViewMode === 'province') {
+                        showProvinceView();
+                    } else if (currentViewMode === 'district') {
+                        showDistrictView(currentSelectedProvince);
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html> 

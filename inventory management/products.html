@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>제품 - (주)중부화학</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>(주)중부화학</h1>
+                <p>검정비닐봉지 전문 판매</p>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="index.html">홈</a></li>
+                    <li><a href="products.html">제품</a></li>
+                    <li><a href="login.html">로그인</a></li>
+                    <li><a href="register.html">회원가입</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="main">
+        <section style="padding: 4rem 0; background-color: #f8f9fa;">
+            <div class="container">
+                <h2 style="text-align: center; color: #2c3e50; margin-bottom: 3rem;">검정비닐봉지 제품 라인업</h2>
+                
+                <div class="products-grid">
+                    <!-- 소형 제품 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <div class="placeholder-image">소형</div>
+                        </div>
+                        <h3>소형 검정비닐봉지</h3>
+                        <div class="product-details">
+                            <p><strong>크기:</strong> 20cm x 30cm</p>
+                            <p><strong>두께:</strong> 0.03mm</p>
+                            <p><strong>용량:</strong> 약 2-3kg</p>
+                            <p><strong>용도:</strong> 소형 쓰레기, 음식물 포장</p>
+                        </div>
+                        <div class="price">₩5,000</div>
+                        <div class="product-actions">
+                            <button class="btn btn-primary" onclick="addToCart('small', '소형 검정비닐봉지', 5000)">장바구니 담기</button>
+                            <button class="btn btn-secondary" onclick="buyNow('small')">바로 구매</button>
+                        </div>
+                    </div>
+
+                    <!-- 중형 제품 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <div class="placeholder-image">중형</div>
+                        </div>
+                        <h3>중형 검정비닐봉지</h3>
+                        <div class="product-details">
+                            <p><strong>크기:</strong> 30cm x 40cm</p>
+                            <p><strong>두께:</strong> 0.04mm</p>
+                            <p><strong>용량:</strong> 약 5-7kg</p>
+                            <p><strong>용도:</strong> 일반 쓰레기, 의류 포장</p>
+                        </div>
+                        <div class="price">₩8,000</div>
+                        <div class="product-actions">
+                            <button class="btn btn-primary" onclick="addToCart('medium', '중형 검정비닐봉지', 8000)">장바구니 담기</button>
+                            <button class="btn btn-secondary" onclick="buyNow('medium')">바로 구매</button>
+                        </div>
+                    </div>
+
+                    <!-- 대형 제품 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <div class="placeholder-image">대형</div>
+                        </div>
+                        <h3>대형 검정비닐봉지</h3>
+                        <div class="product-details">
+                            <p><strong>크기:</strong> 40cm x 50cm</p>
+                            <p><strong>두께:</strong> 0.05mm</p>
+                            <p><strong>용량:</strong> 약 10-15kg</p>
+                            <p><strong>용도:</strong> 대형 쓰레기, 이사 포장</p>
+                        </div>
+                        <div class="price">₩12,000</div>
+                        <div class="product-actions">
+                            <button class="btn btn-primary" onclick="addToCart('large', '대형 검정비닐봉지', 12000)">장바구니 담기</button>
+                            <button class="btn btn-secondary" onclick="buyNow('large')">바로 구매</button>
+                        </div>
+                    </div>
+
+                    <!-- 특대형 제품 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <div class="placeholder-image">특대형</div>
+                        </div>
+                        <h3>특대형 검정비닐봉지</h3>
+                        <div class="product-details">
+                            <p><strong>크기:</strong> 50cm x 70cm</p>
+                            <p><strong>두께:</strong> 0.06mm</p>
+                            <p><strong>용량:</strong> 약 20-25kg</p>
+                            <p><strong>용도:</strong> 산업용, 대용량 포장</p>
+                        </div>
+                        <div class="price">₩18,000</div>
+                        <div class="product-actions">
+                            <button class="btn btn-primary" onclick="addToCart('xlarge', '특대형 검정비닐봉지', 18000)">장바구니 담기</button>
+                            <button class="btn btn-secondary" onclick="buyNow('xlarge')">바로 구매</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 제품 특징 -->
+                <section style="margin-top: 4rem; padding: 3rem; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    <h3 style="text-align: center; color: #2c3e50; margin-bottom: 2rem;">제품 특징</h3>
+                    <div class="features-grid">
+                        <div style="text-align: center;">
+                            <h4 style="color: #3498db; margin-bottom: 1rem;">친환경 소재</h4>
+                            <p>환경을 생각하는 재활용 가능한 PE 소재 사용</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <h4 style="color: #3498db; margin-bottom: 1rem;">강한 내구성</h4>
+                            <p>찢어짐 방지 기술로 무거운 물건도 안전하게</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <h4 style="color: #3498db; margin-bottom: 1rem;">위생적 포장</h4>
+                            <p>개별 포장으로 깨끗하고 위생적인 보관</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <h4 style="color: #3498db; margin-bottom: 1rem;">대량 할인</h4>
+                            <p>대량 주문 시 추가 할인 혜택 제공</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 주문 안내 -->
+                <section style="margin-top: 3rem; padding: 2rem; background: #e8f4fd; border-radius: 10px; border-left: 5px solid #3498db;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">📋 주문 안내</h4>
+                    <ul style="color: #7f8c8d; line-height: 1.8;">
+                        <li>최소 주문 수량: 각 사이즈별 100매</li>
+                        <li>배송비: 5만원 이상 주문 시 무료배송</li>
+                        <li>배송 기간: 주문 후 2-3일 (영업일 기준)</li>
+                        <li>결제 방법: 신용카드, 계좌이체, 무통장입금</li>
+                        <li>대량 주문 문의: 02-1234-5678</li>
+                    </ul>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>(주)중부화학</h4>
+                    <p>검정비닐봉지 전문 제조 및 판매</p>
+                    <p>고객 만족을 최우선으로 하는 기업</p>
+                </div>
+                <div class="footer-section">
+                    <h4>고객센터</h4>
+                    <p>전화: 02-1234-5678</p>
+                    <p>이메일: info@jungbu-chemical.co.kr</p>
+                    <p>운영시간: 평일 09:00-18:00</p>
+                </div>
+                <div class="footer-section">
+                    <h4>회사정보</h4>
+                    <p>사업자등록번호: 123-45-67890</p>
+                    <p>주소: 서울특별시 강남구 테헤란로 123</p>
+                    <p>대표이사: 홍길동</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 (주)중부화학. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

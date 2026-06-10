@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지역굿즈 - 전국 특산품 플랫폼</title>
+    <!-- 분할된 CSS 파일들 -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/search.css">
+    <link rel="stylesheet" href="css/map.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/topojson.v3.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-left">
+                <a href="index.html" class="logo">🏠 지역굿즈</a>
+                <nav class="nav">
+                    <a href="page/products.html" class="nav-link">상품</a>
+                    <a href="page/best-products.html" class="nav-link">베스트 상품</a>
+                    <a href="page/events.html" class="nav-link">이벤트</a>
+                    <a href="page/subscribe.html" class="nav-link">구독하기</a>
+                    <a href="page/contact.html" class="nav-link">문의</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="auth" id="authSection">
+                    <a href="page/login.html" class="btn-login">로그인</a>
+                    <a href="page/signup.html" class="btn-signup">회원가입</a>
+                </div>
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <span class="user-nickname" id="userNickname">사용자님</span>
+                    <a href="page/wishlist.html" class="user-link">❤️ 관심상품</a>
+                    <a href="page/cart.html" class="user-link">🛒 장바구니</a>
+                    <button class="logout-btn" onclick="logout()">로그아웃</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        
+        <!-- 지역 굿즈 사이드바 -->
+        <div id="region-sidebar" class="region-sidebar">
+            <div class="sidebar-header">
+                <h3 id="region-title">지역 선택</h3>
+                <button id="close-sidebar" class="close-btn">×</button>
+            </div>
+            <div class="sidebar-content">
+                <div id="products-container" class="products-grid">
+                    <p class="no-selection">지도에서 지역을 클릭해주세요</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 전체화면 지도 섹션 -->
+        <section class="fullscreen-map">
+            <div id="korea-map" class="map-container"></div>
+            
+            <!-- 지도 범례 -->
+            <div class="map-legend">
+                <div class="legend-item">
+                    <span class="legend-color default"></span>
+                    <span>지역 선택</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color hover"></span>
+                    <span>마우스 오버</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color selected"></span>
+                    <span>선택됨</span>
+                </div>
+            </div>
+        </section>
+
+
+        
+    <script src="js/script.js"></script>
+    
+    <script>
+        // 로그인 상태 관리
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userNickname = localStorage.getItem('userNickname') || '사용자';
+            
+            if (isLoggedIn) {
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('userMenu').style.display = 'flex';
+                document.getElementById('userNickname').textContent = userNickname + '님';
+            } else {
+                document.getElementById('authSection').style.display = 'flex';
+                document.getElementById('userMenu').style.display = 'none';
+            }
+        }
+        
+        // 로그아웃 함수
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userNickname');
+            checkLoginStatus();
+            alert('로그아웃되었습니다.');
+        }
+        
+        // 게임 참여 제한 확인
+        function canPlayToday() {
+            const today = new Date().toDateString();
+            const lastPlayed = localStorage.getItem('lastGamePlayed');
+            return lastPlayed !== today;
+        }
+
+        function setGamePlayed() {
+            const today = new Date().toDateString();
+            localStorage.setItem('lastGamePlayed', today);
+        }
+
+        function updateGameButtons() {
+            const canPlay = canPlayToday();
+            const spinBtn = document.getElementById('miniSpinBtn');
+            const mysteryBtn = document.getElementById('miniMysteryBtn');
+            
+            if (!canPlay) {
+                spinBtn.disabled = true;
+                spinBtn.textContent = '내일 다시!';
+                mysteryBtn.disabled = true;
+                mysteryBtn.textContent = '내일 다시!';
+            }
+        }
+
+        // 미니 룰렛 게임
+        function spinMiniRoulette() {
+            if (!canPlayToday()) {
+                alert('오늘은 이미 참여하셨습니다. 내일 다시 도전해주세요!');
+                return;
+            }
+
+            const wheel = document.getElementById('miniRoulette');
+            const prizes = ['5% 할인쿠폰', '10% 할인쿠폰', '15% 할인쿠폰', '20% 할인쿠폰', 
+                          '무료배송쿠폰', '지역특산품 샘플', '3000원 적립금', '5000원 적립금'];
+            
+            const randomIndex = Math.floor(Math.random() * prizes.length);
+            const rotation = 360 * 5 + (randomIndex * 45);
+            
+            wheel.style.transform = `rotate(${rotation}deg)`;
+            
+            setTimeout(() => {
+                alert(`🎉 축하합니다! ${prizes[randomIndex]}에 당첨되었습니다!`);
+                setGamePlayed();
+                updateGameButtons();
+            }, 3000);
+        }
+
+        // 미니 미스터리 박스 게임
+        function playMiniMystery() {
+            if (!canPlayToday()) {
+                alert('오늘은 이미 참여하셨습니다. 내일 다시 도전해주세요!');
+                return;
+            }
+
+            const boxes = document.querySelectorAll('.mini-mystery-box');
+            const prizes = ['1000원 적립금', '2000원 적립금', '5% 할인쿠폰', '무료배송쿠폰'];
+            
+            // 랜덤 박스 선택
+            const randomIndex = Math.floor(Math.random() * boxes.length);
+            const selectedBox = boxes[randomIndex];
+            
+            // 모든 박스 뒤집기
+            boxes.forEach((box, index) => {
+                setTimeout(() => {
+                    box.classList.add('flipped');
+                }, index * 200);
+            });
+            
+            setTimeout(() => {
+                const prize = selectedBox.getAttribute('data-prize');
+                alert(`🎉 축하합니다! ${prize}에 당첨되었습니다!`);
+                setGamePlayed();
+                updateGameButtons();
+                
+                // 박스 원상복구
+                setTimeout(() => {
+                    boxes.forEach(box => box.classList.remove('flipped'));
+                }, 2000);
+            }, 1000);
+        }
+
+        // 페이지 로드 시 실행
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+        });
+    </script>
+</body>
+</html>

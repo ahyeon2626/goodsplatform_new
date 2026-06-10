@@ -1,0 +1,8 @@
+# 기본 문서 설정
+DirectoryIndex index.html index.htm
+
+# 파일 타입 설정
+AddType text/html .html
+AddType text/css .css
+AddType text/javascript .js
+AddType application/json .json 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>슬라이딩 퍼즐 게임</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🧩 슬라이딩 퍼즐</h1>
+        <div class="game-info">
+            <div class="moves">이동 횟수: <span id="move-count">0</span></div>
+            <div class="timer">시간: <span id="timer">00:00</span></div>
+        </div>
+        
+        <div class="puzzle-container">
+            <div id="puzzle-board" class="puzzle-board"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="shuffle-btn" class="btn shuffle-btn">섞기</button>
+            <button id="solve-btn" class="btn solve-btn">정답 보기</button>
+            <button id="reset-btn" class="btn reset-btn">리셋</button>
+        </div>
+        
+        <div class="difficulty-selector">
+            <label>난이도 선택:</label>
+            <select id="difficulty">
+                <option value="3">쉬움 (3x3)</option>
+                <option value="4" selected>보통 (4x4)</option>
+                <option value="5">어려움 (5x5)</option>
+            </select>
+        </div>
+        
+        <div id="win-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>🎉 축하합니다!</h2>
+                <p>퍼즐을 완성했습니다!</p>
+                <p>이동 횟수: <span id="final-moves"></span></p>
+                <p>걸린 시간: <span id="final-time"></span></p>
+                <button id="play-again" class="btn">다시 플레이</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html> 

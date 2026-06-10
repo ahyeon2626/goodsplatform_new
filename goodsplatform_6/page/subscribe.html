@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>구독하기 - 지역굿즈</title>
+    <!-- 분할된 CSS 파일들 -->
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/search.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-left">
+                <a href="../index.html" class="logo">🏠 지역굿즈</a>
+                <nav class="nav">
+                    <a href="products.html" class="nav-link">상품</a>
+                    <a href="best-products.html" class="nav-link">베스트 상품</a>
+                    <a href="events.html" class="nav-link">이벤트</a>
+                    <a href="subscribe.html" class="nav-link">구독하기</a>
+                    <a href="contact.html" class="nav-link">문의</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="auth" id="authSection">
+                    <a href="login.html" class="btn-login">로그인</a>
+                    <a href="signup.html" class="btn-signup">회원가입</a>
+                </div>
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <span class="user-nickname" id="userNickname">사용자님</span>
+                    <a href="wishlist.html" class="user-link">❤️ 관심상품</a>
+                    <a href="cart.html" class="user-link">🛒 장바구니</a>
+                    <button class="logout-btn" onclick="logout()">로그아웃</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="categories">
+            <div class="container">
+                <h2 class="section-title">📦 지역굿즈 구독 서비스</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 4rem; font-size: 1.2rem;">매월 엄선된 전국 특산품을 집에서 만나보세요</p>
+                
+                <!-- 구독 플랜 -->
+                <div class="subscription-plans">
+                    <div class="plan-card basic">
+                        <div class="plan-header">
+                            <h3>베이직 플랜</h3>
+                            <div class="plan-price">
+                                <span class="price">29,900원</span>
+                                <span class="period">/월</span>
+                            </div>
+                        </div>
+                        <div class="plan-features">
+                            <ul>
+                                <li>✓ 매월 3-4가지 특산품</li>
+                                <li>✓ 전국 8개 지역 순환</li>
+                                <li>✓ 무료배송</li>
+                                <li>✓ 상품 정보 카드 제공</li>
+                                <li>✓ 언제든 해지 가능</li>
+                            </ul>
+                        </div>
+                        <button class="plan-btn">베이직 플랜 선택</button>
+                    </div>
+
+                    <div class="plan-card premium recommended">
+                        <div class="recommended-badge">추천</div>
+                        <div class="plan-header">
+                            <h3>프리미엄 플랜</h3>
+                            <div class="plan-price">
+                                <span class="price">49,900원</span>
+                                <span class="period">/월</span>
+                            </div>
+                        </div>
+                        <div class="plan-features">
+                            <ul>
+                                <li>✓ 매월 5-6가지 프리미엄 특산품</li>
+                                <li>✓ 전국 8개 지역 순환</li>
+                                <li>✓ 무료배송</li>
+                                <li>✓ 상품 정보 카드 + 레시피북</li>
+                                <li>✓ 생산자 인터뷰 영상</li>
+                                <li>✓ 월 1회 라이브 쿠킹클래스</li>
+                                <li>✓ 언제든 해지 가능</li>
+                            </ul>
+                        </div>
+                        <button class="plan-btn">프리미엄 플랜 선택</button>
+                    </div>
+
+                    <div class="plan-card family">
+                        <div class="plan-header">
+                            <h3>패밀리 플랜</h3>
+                            <div class="plan-price">
+                                <span class="price">79,900원</span>
+                                <span class="period">/월</span>
+                            </div>
+                        </div>
+                        <div class="plan-features">
+                            <ul>
+                                <li>✓ 매월 8-10가지 대용량 특산품</li>
+                                <li>✓ 전국 8개 지역 순환</li>
+                                <li>✓ 무료배송</li>
+                                <li>✓ 가족용 레시피북</li>
+                                <li>✓ 아이들을 위한 교육 자료</li>
+                                <li>✓ 월 2회 라이브 쿠킹클래스</li>
+                                <li>✓ 가족 할인 혜택</li>
+                                <li>✓ 언제든 해지 가능</li>
+                            </ul>
+                        </div>
+                        <button class="plan-btn">패밀리 플랜 선택</button>
+                    </div>
+                </div>
+
+                <!-- 구독 혜택 -->
+                <div class="subscription-benefits">
+                    <h3>🎁 구독 서비스 특별 혜택</h3>
+                    <div class="benefits-grid">
+                        <div class="benefit-item">
+                            <div class="benefit-icon">🚚</div>
+                            <h4>무료배송</h4>
+                            <p>전국 어디든 배송비 무료</p>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon">💰</div>
+                            <h4>특별 할인</h4>
+                            <p>개별 구매 대비 최대 30% 절약</p>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon">📚</div>
+                            <h4>정보 제공</h4>
+                            <p>생산지 정보와 레시피 제공</p>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon">🔄</div>
+                            <h4>유연한 관리</h4>
+                            <p>언제든 일시정지/해지 가능</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 월별 구독 예시 -->
+                <div class="monthly-preview">
+                    <h3>📅 월별 구독 박스 미리보기</h3>
+                    <div class="preview-tabs">
+                        <button class="preview-tab active" data-month="january">1월</button>
+                        <button class="preview-tab" data-month="february">2월</button>
+                        <button class="preview-tab" data-month="march">3월</button>
+                    </div>
+                    
+                    <div class="preview-content">
+                        <div class="preview-box active" data-month="january">
+                            <div class="preview-region">🏔️ 강원도 특산품</div>
+                            <div class="preview-items">
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=감자" alt="감자">
+                                    <span>고랭지 감자</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=옥수수" alt="옥수수">
+                                    <span>찰옥수수</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=산채" alt="산채">
+                                    <span>산채나물</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=막걸리" alt="막걸리">
+                                    <span>강원도 막걸리</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="preview-box" data-month="february">
+                            <div class="preview-region">🍊 제주도 특산품</div>
+                            <div class="preview-items">
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=한라봉" alt="한라봉">
+                                    <span>한라봉</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=흑돼지" alt="흑돼지">
+                                    <span>제주 흑돼지</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=녹차" alt="녹차">
+                                    <span>제주 녹차</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=꿀" alt="꿀">
+                                    <span>제주 꿀</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="preview-box" data-month="march">
+                            <div class="preview-region">🌸 경상북도 특산품</div>
+                            <div class="preview-items">
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=사과" alt="사과">
+                                    <span>부사 사과</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=한우" alt="한우">
+                                    <span>경북 한우</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=대추" alt="대추">
+                                    <span>경산 대추</span>
+                                </div>
+                                <div class="preview-item">
+                                    <img src="https://via.placeholder.com/100x100?text=전통주" alt="전통주">
+                                    <span>경북 전통주</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div class="faq-section">
+                    <h3>❓ 자주 묻는 질문</h3>
+                    <div class="faq-list">
+                        <div class="faq-item">
+                            <div class="faq-question">언제든 해지할 수 있나요?</div>
+                            <div class="faq-answer">네, 언제든지 마이페이지에서 구독을 해지하실 수 있습니다. 해지 시 다음 배송분부터 중단됩니다.</div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">배송은 언제 되나요?</div>
+                            <div class="faq-answer">매월 첫째 주에 배송됩니다. 정확한 배송일은 문자로 안내드립니다.</div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">알레르기가 있는 경우 어떻게 하나요?</div>
+                            <div class="faq-answer">구독 신청 시 알레르기 정보를 입력해주시면, 해당 식품을 제외하고 구성해드립니다.</div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">일시정지는 가능한가요?</div>
+                            <div class="faq-answer">네, 최대 3개월까지 일시정지 가능합니다. 마이페이지에서 설정하실 수 있습니다.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        .subscription-plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 5rem;
+        }
+
+        .plan-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .plan-card.recommended {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .recommended-badge {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #667eea;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .plan-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .plan-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #000;
+        }
+
+        .plan-price {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #000;
+        }
+
+        .period {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .plan-features ul {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 2rem;
+        }
+
+        .plan-features li {
+            padding: 0.5rem 0;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .plan-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .plan-btn:hover {
+            background: #333;
+        }
+
+        .recommended .plan-btn {
+            background: #667eea;
+        }
+
+        .recommended .plan-btn:hover {
+            background: #5a67d8;
+        }
+
+        .subscription-benefits {
+            margin-bottom: 5rem;
+            text-align: center;
+        }
+
+        .subscription-benefits h3 {
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: #000;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .benefit-item {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .benefit-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-item h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #000;
+        }
+
+        .benefit-item p {
+            color: #666;
+        }
+
+        .monthly-preview {
+            margin-bottom: 5rem;
+            text-align: center;
+        }
+
+        .monthly-preview h3 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #000;
+        }
+
+        .preview-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .preview-tab {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #ddd;
+            background: white;
+            color: #666;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .preview-tab.active,
+        .preview-tab:hover {
+            background: #000;
+            color: white;
+            border-color: #000;
+        }
+
+        .preview-content {
+            position: relative;
+        }
+
+        .preview-box {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .preview-box.active {
+            display: block;
+        }
+
+        .preview-region {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: #000;
+        }
+
+        .preview-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .preview-item {
+            text-align: center;
+        }
+
+        .preview-item img {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        .preview-item span {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .faq-section h3 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #000;
+            text-align: center;
+        }
+
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: #e9ecef;
+        }
+
+        .faq-answer {
+            padding: 1.5rem;
+            color: #666;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .plan-card.recommended {
+                transform: none;
+            }
+            
+            .preview-items {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+
+    <script>
+        // 플랜 선택
+        document.querySelectorAll('.plan-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const planName = this.closest('.plan-card').querySelector('h3').textContent;
+                alert(`${planName}을 선택하셨습니다! 회원가입 후 구독을 시작할 수 있습니다.`);
+            });
+        });
+
+        // 월별 미리보기 탭
+        document.querySelectorAll('.preview-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 활성 탭 변경
+                document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 콘텐츠 변경
+                const month = this.dataset.month;
+                document.querySelectorAll('.preview-box').forEach(box => {
+                    box.classList.remove('active');
+                });
+                document.querySelector(`[data-month="${month}"]`).classList.add('active');
+            });
+        });
+
+        // FAQ 아코디언
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', function() {
+                const faqItem = this.closest('.faq-item');
+                const isActive = faqItem.classList.contains('active');
+                
+                // 모든 FAQ 닫기
+                document.querySelectorAll('.faq-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // 클릭한 FAQ만 열기 (토글)
+                if (!isActive) {
+                    faqItem.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

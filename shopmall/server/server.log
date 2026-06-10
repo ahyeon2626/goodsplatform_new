@@ -1,0 +1,21 @@
+
+> shopmall-backend@1.0.0 start
+> node server.js
+
+🚀 서버가 포트 3001에서 실행 중입니다.
+📍 API 주소: http://localhost:3001/api
+🏥 헬스 체크: http://localhost:3001/api/health
+
+📋 사용 가능한 API 엔드포인트:
+  POST /api/auth/signup     - 회원가입
+  POST /api/auth/login      - 로그인
+  GET  /api/auth/me         - 사용자 정보
+  DELETE /api/auth/delete   - 계정 삭제
+  GET  /api/cart            - 장바구니 조회
+  POST /api/cart/add        - 장바구니 추가
+  GET  /api/wishlist        - 관심상품 조회
+  POST /api/wishlist/add    - 관심상품 추가
+  POST /api/products/upload - 상품 등록
+  POST /api/products/image  - 이미지 업로드
+
+✅ SQLite 데이터베이스에 연결되었습니다.

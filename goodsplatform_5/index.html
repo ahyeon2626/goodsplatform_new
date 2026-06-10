@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지역굿즈 - 전국 특산품 플랫폼</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/topojson.v3.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">🏠 지역굿즈</h1>
+            <nav class="nav">
+                <a href="#" class="nav-link">상품</a>
+                <a href="#" class="nav-link">베스트 상품</a>
+                <a href="#" class="nav-link">이벤트</a>
+                <a href="#" class="nav-link">구독하기</a>
+                <a href="#" class="nav-link">문의</a>
+            </nav>
+            <div class="auth">
+                <button class="btn-login">로그인</button>
+                <button class="btn-signup">회원가입</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="map-layout">
+                        <!-- 메인 지도 -->
+                        <div class="main-map-section">
+                            <h2 class="map-title">대한민국 지도</h2>
+                            <div id="korea-map" class="map-container"></div>
+                            <div class="map-legend">
+                                <div class="legend-item">
+                                    <span class="legend-color default"></span>
+                                    <span>지역 선택</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color hover"></span>
+                                    <span>마우스 오버</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color selected"></span>
+                                    <span>선택됨</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        
+    <script src="script.js"></script>
+</body>
+</html> 

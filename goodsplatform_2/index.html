@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>팔도 굿즈 플랫폼 - 지역별 특산품 쇼핑몰</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">팔도 굿즈</h1>
+            <div class="header-right">
+                <nav class="nav">
+                    <a href="#home">홈</a>
+                    <a href="#about">소개</a>
+                    <a href="#contact">문의</a>
+                </nav>
+                <div class="auth-buttons">
+                    <a href="#login" class="login-btn">로그인</a>
+                    <a href="#signup" class="signup-btn">회원가입</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="hero">
+            <div class="container">
+                <h2 class="hero-title">우리나라 팔도의 특색있는 굿즈를 만나보세요</h2>
+                <p class="hero-subtitle">지역별 전통과 현대가 어우러진 특별한 상품들</p>
+            </div>
+        </section>
+
+        <section class="map-section">
+            <div class="container">
+                <h3 class="section-title">지역별 굿즈 둘러보기</h3>
+                <p class="section-subtitle">원하는 지역을 클릭하여 특색있는 굿즈를 확인해보세요</p>
+                
+                <div class="korea-map-container">
+                    <!-- GeoJSON 기반 지도가 여기에 렌더링됩니다 -->
+                </div>
+                
+                <div class="region-info" id="region-info">
+                    <h4>지역을 선택해주세요</h4>
+                    <p>한반도의 각 지역을 클릭하면 해당 지역의 특산품과 굿즈 정보를 확인할 수 있습니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h3 class="section-title">특징</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🏛️</div>
+                        <h4>전통 문화</h4>
+                        <p>각 지역의 전통과 역사가 담긴 특별한 굿즈</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <h4>현대적 디자인</h4>
+                        <p>전통을 현대적으로 재해석한 세련된 디자인</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🚚</div>
+                        <h4>전국 배송</h4>
+                        <p>전국 어디든 빠르고 안전한 배송 서비스</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💎</div>
+                        <h4>품질 보장</h4>
+                        <p>엄선된 재료와 장인정신으로 만든 고품질 상품</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 팔도 굿즈 플랫폼. 모든 권리 보유.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="korea-map.js"></script>
+</body>
+</html> 

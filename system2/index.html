@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>위치 기반 근태 관리 시스템</title>
+    
+    <!-- 캐시 방지 메타 태그 -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <link rel="stylesheet" href="styles.css?v=20251013202137">
+    <link rel="icon" href="/~ahyeon2626/system2/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/~ahyeon2626/system2/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+    <!-- 메인 헤더 -->
+    <header class="main-header">
+        <h1>근태 관리 시스템</h1>
+        <div class="system-status">
+            <span id="onlineStatusIndicator" class="status-indicator offline">
+                <span class="status-dot"></span>
+                <span class="status-text">연결 확인 중...</span>
+            </span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 로그인 화면 -->
+        <div id="loginPanel" class="panel">
+            <div class="login-container">
+                <h2>접근 권한 선택</h2>
+                <div class="role-buttons">
+                    <button id="adminLoginBtn" class="role-btn admin-btn">
+                        <div class="role-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M20.59 22C20.59 18.13 16.74 15 12 15C7.26 15 3.41 18.13 3.41 22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="role-title">관리자</div>
+                        <div class="role-desc">직원 관리, 출퇴근 기록 조회 및 시스템 설정</div>
+                    </button>
+                    <button id="employeeLoginBtn" class="role-btn employee-btn">
+                        <div class="role-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="role-title">직원</div>
+                        <div class="role-desc">출퇴근 체크 및 개인 기록 조회</div>
+                    </button>
+                </div>
+                <div id="todayTimelineContainer" style="margin-top: 12px;">
+                    <div class="timeline-title" style="font-weight: 600; color: #334155; font-size: 14px; margin-bottom: 6px;">오늘 근무 타임라인</div>
+                    <div id="todayWorkTimeline"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 관리자 인증 모달 -->
+        <div id="adminAuthModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>관리자 인증</h3>
+                    <button id="closeAuthModal" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="adminSetupForm" style="display: none;">
+                        <h4>관리자 계정 설정</h4>
+                        <p>처음 사용하시는군요! 관리자 계정을 설정해주세요.</p>
+                        <div class="form-group">
+                            <label for="setupAdminId">관리자 ID:</label>
+                            <input type="text" id="setupAdminId" placeholder="관리자 ID를 입력하세요" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="setupAdminPassword">비밀번호:</label>
+                            <input type="password" id="setupAdminPassword" placeholder="비밀번호를 입력하세요" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmAdminPassword">비밀번호 확인:</label>
+                            <input type="password" id="confirmAdminPassword" placeholder="비밀번호를 다시 입력하세요" required>
+                        </div>
+                        <button id="setupAdminBtn" class="auth-btn">관리자 계정 생성</button>
+                    </div>
+                    
+                    <div id="adminLoginForm">
+                        <h4>관리자 로그인</h4>
+                        <div class="form-group">
+                            <label for="adminId">관리자 ID:</label>
+                            <input type="text" id="adminId" placeholder="관리자 ID를 입력하세요" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminPassword">비밀번호:</label>
+                            <input type="password" id="adminPassword" placeholder="비밀번호를 입력하세요" required>
+                        </div>
+                        <button id="loginAdminBtn" class="auth-btn">로그인</button>
+                        <div id="authError" class="error-message" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 상단 헤더 (로그인 후 표시) -->
+        <header id="mainHeader" style="display: none;">
+            <h1>🏫 위치 기반 근태 관리 시스템</h1>
+            <div class="header-info">
+                <span id="currentRole"></span>
+                <button id="logoutBtn" class="logout-btn">로그아웃</button>
+            </div>
+        </header>
+
+        <!-- 관리자 패널 -->
+        <div id="adminPanel" class="panel">
+            <h2>관리자 대시보드</h2>
+            
+            <div class="admin-section">
+                <h3>실시간 현황</h3>
+                <div class="status-grid">
+                    <div class="status-card">
+                        <div class="status-number" id="todayAttendance">0</div>
+                        <div class="status-label">오늘 출근</div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-number" id="todayAbsent">0</div>
+                        <div class="status-label">오늘 결석</div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-number" id="currentlyPresent">0</div>
+                        <div class="status-label">현재 재실</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>직원 관리</h3>
+                <div class="employee-management">
+                    <div class="add-employee">
+                        <input type="text" id="employeeId" placeholder="직원 ID" autocomplete="off" inputmode="text">
+                        <input type="text" id="employeeName" placeholder="직원 이름" autocomplete="off" inputmode="text">
+                        <input type="text" id="employeeDept" placeholder="부서" autocomplete="off" inputmode="text">
+                        <button id="addEmployee">직원 추가</button>
+                        <button id="forceSync" class="sync-btn" title="모바일 데이터 동기화">🔄 데이터 동기화</button>
+                    </div>
+                    <div id="employeeList" class="employee-list"></div>
+                </div>
+            </div>
+
+            <!-- 출퇴근 기록 -->
+            <div class="admin-section">
+                <h3>📊 출퇴근 기록</h3>
+                <div class="filter-controls">
+                    <input type="date" id="filterDate" placeholder="날짜 필터">
+                    <select id="filterEmployee">
+                        <option value="">전체 직원</option>
+                    </select>
+                    <select id="filterStatus">
+                        <option value="">전체 상태</option>
+                        <option value="출근">출근</option>
+                        <option value="퇴근">퇴근</option>
+                        <option value="결석">결석</option>
+                    </select>
+                    <button id="filterRecords">필터 적용</button>
+                    <button id="refreshRecords">🔄 새로고침</button>
+                    <button id="exportCSV">CSV 내보내기</button>
+                </div>
+                <div id="recordsTable"></div>
+            </div>
+
+            <!-- 직원별 시간표 -->
+            <div class="admin-section">
+                <h3>🕐 직원별 출퇴근 시간표</h3>
+                <div class="schedule-controls">
+                    <div class="control-group">
+                        <label for="scheduleEmployeeSelect">직원 선택:</label>
+                        <select id="scheduleEmployeeSelect">
+                            <option value="">직원을 선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="scheduleWeekSelect">주차 선택:</label>
+                        <select id="scheduleWeekSelect">
+                            <option value="current">이번 주</option>
+                            <option value="last">지난 주</option>
+                        </select>
+                    </div>
+                    <button id="loadSchedule" class="load-btn">시간표 불러오기</button>
+                </div>
+                
+                <div id="adminScheduleContainer" class="admin-schedule-container">
+                    <div class="schedule-info">
+                        <p>직원을 선택하고 "시간표 불러오기"를 클릭하세요.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>시스템 설정</h3>
+                <div class="settings-grid">
+                    <div class="setting-card">
+                        <h4>학교 위치 설정</h4>
+                        <div class="location-inputs">
+                            <div class="input-group">
+                                <label>위도 (Latitude)</label>
+                                <input type="number" id="schoolLat" step="0.000001" placeholder="36.35466966999793">
+                            </div>
+                            <div class="input-group">
+                                <label>경도 (Longitude)</label>
+                                <input type="number" id="schoolLng" step="0.000001" placeholder="127.42084980011032">
+                            </div>
+                            <div class="input-group">
+                                <label>허용 반경 (미터)</label>
+                                <input type="number" id="allowedRadius" min="50" max="2000" placeholder="500">
+                            </div>
+                        </div>
+                        <div class="setting-buttons">
+                            <button id="getCurrentLocation">현재 위치 가져오기</button>
+                            <button id="saveLocation">위치 저장</button>
+                        </div>
+                        <div id="locationStatus" class="location-status"></div>
+                    </div>
+                    
+                    <div class="setting-card">
+                        <h4>데이터 관리</h4>
+                        <div class="data-management">
+                            <p>시스템 데이터를 초기화합니다.</p>
+                            <div class="warning-box">
+                                주의: 모든 직원 정보와 출퇴근 기록이 삭제됩니다.
+                            </div>
+                            <button id="clearAllData" class="danger-btn">모든 데이터 초기화</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="todayTimelineContainer" style="margin-top: 12px;">
+                    <div class="timeline-title" style="font-weight: 600; color: #334155; font-size: 14px; margin-bottom: 6px;">오늘 근무 타임라인</div>
+                    <div id="todayWorkTimeline"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 직원 패널 -->
+        <div id="employeePanel" class="panel hidden">
+            <h2>위치 기반 출퇴근 체크</h2>
+            
+            <div class="employee-section">
+                <h3>직원 정보 입력</h3>
+                <div class="employee-input">
+                    <input type="text" id="empId" placeholder="직원 ID 입력" autocomplete="off" inputmode="text">
+                    <input type="text" id="empName" placeholder="이름 입력" autocomplete="off" inputmode="text">
+                    <button id="verifyEmployee">확인</button>
+                </div>
+            </div>
+
+            <div class="employee-section hidden" id="attendanceSection">
+                <h3>출퇴근 체크</h3>
+                <div class="attendance-buttons">
+                    <button id="checkInBtn" class="attendance-btn check-in">출근</button>
+                    <button id="checkOutBtn" class="attendance-btn check-out">퇴근</button>
+                </div>
+                <div id="employeeInfo" class="employee-info"></div>
+            </div>
+
+            <div class="employee-section">
+                <h3>현재 위치 정보</h3>
+                <div class="location-info">
+                    <div id="currentLocation" class="location-display">
+                        <p>위치 정보를 가져오는 중...</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>출퇴근 규칙</h4>
+                        <ul>
+                            <li>학교 반경 500m 내에서만 출퇴근 인정</li>
+                            <li>GPS 위치 자동 확인</li>
+                            <li>학교 범위 내: 출퇴근 처리</li>
+                            <li>학교 범위 외: 결석 처리</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="employee-section">
+                <h3>나의 출퇴근 기록</h3>
+                <div id="myRecords" class="my-records"></div>
+            </div>
+        </div>
+
+        <!-- 마이페이지 패널 -->
+        <div id="myPagePanel" class="panel hidden">
+            <div class="mypage-header">
+                <h2>👤 마이페이지</h2>
+                <button id="backToAttendance" class="back-btn">출퇴근 체크로 돌아가기</button>
+            </div>
+            
+            <!-- 개인 프로필 정보 -->
+            <div class="mypage-section">
+                <h3>📋 개인 정보</h3>
+                <div id="profileInfo" class="profile-card">
+                    <!-- 프로필 정보가 여기에 표시됩니다 -->
+                </div>
+            </div>
+
+            <!-- 오늘의 출퇴근 현황 -->
+            <div class="mypage-section">
+                <h3>📅 오늘의 출퇴근 현황</h3>
+                <div class="today-status">
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-icon">🕐</div>
+                            <div class="status-info">
+                                <div class="status-label">첫 출근 시간</div>
+                                <div id="firstCheckIn" class="status-value">-</div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-icon">🔁</div>
+                            <div class="status-info">
+                                <div class="status-label">재출근 시간</div>
+                                <div id="reCheckIn" class="status-value">-</div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-icon">🕕</div>
+                            <div class="status-info">
+                                <div class="status-label">마지막 퇴근 시간</div>
+                                <div id="lastCheckOut" class="status-value">-</div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-icon">⏰</div>
+                            <div class="status-info">
+                                <div class="status-label">총 근무시간</div>
+                                <div id="totalWorkTime" class="status-value">0시 0분</div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-icon">📍</div>
+                            <div class="status-info">
+                                <div class="status-label">현재 상태</div>
+                                <div id="currentStatus" class="status-value">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 주간 통계 -->
+            <div class="mypage-section">
+                <h3>📊 이번 주 통계</h3>
+                <div class="weekly-stats">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="weeklyAttendance">0</div>
+                            <div class="stat-label">출근 일수</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="weeklyAbsent">0</div>
+                            <div class="stat-label">결석 일수</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="weeklyWorkHours">0시 0분</div>
+                            <div class="stat-label">총 근무시간</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 주간 출퇴근 시간표 + 일일 근무시간 달력 -->
+            <div class="mypage-section">
+                <h3>🕐 이번 주 출퇴근 시간표</h3>
+                <div class="schedule-calendar-layout">
+                    <div class="schedule-section">
+                        <div class="attendance-schedule">
+                            <div class="schedule-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color working"></div>
+                                    <span>근무 중</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color break"></div>
+                                    <span>휴식/외출</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color absent"></div>
+                                    <span>미출근</span>
+                                </div>
+                            </div>
+                            <div class="schedule-container">
+                                <div class="schedule-header">
+                                    <div class="time-column">시간</div>
+                                    <div class="day-column">일</div>
+                                    <div class="day-column">월</div>
+                                    <div class="day-column">화</div>
+                                    <div class="day-column">수</div>
+                                    <div class="day-column">목</div>
+                                    <div class="day-column">금</div>
+                                    <div class="day-column">토</div>
+                                </div>
+                                <div id="scheduleGrid" class="schedule-grid">
+                                    <!-- 시간표 그리드가 여기에 동적으로 생성됩니다 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="calendar-section">
+                        <div class="work-hours-calendar">
+                            <div class="calendar-header">
+                                <div class="calendar-title">📅 2025년 9월 일일 근무시간</div>
+                                <div class="calendar-nav">
+                                    <button class="calendar-nav-btn" onclick="changeMyPageCalendarMonth(-1)">◀</button>
+                                    <button class="calendar-nav-btn" onclick="changeMyPageCalendarMonth(1)">▶</button>
+                                </div>
+                            </div>
+                            <div class="calendar-grid" id="myPageWorkHoursCalendar">
+                                <!-- 달력이 여기에 생성됩니다 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 최근 출퇴근 기록 -->
+            <div class="mypage-section">
+                <h3>📝 최근 출퇴근 기록</h3>
+                <div id="recentRecords" class="recent-records">
+                    <!-- 최근 기록이 여기에 표시됩니다 -->
+                </div>
+            </div>
+
+            <!-- 빠른 출퇴근 체크 -->
+            <div class="mypage-section">
+                <h3>⚡ 빠른 출퇴근 체크</h3>
+                <div class="quick-attendance">
+                    <div class="quick-location" id="quickLocation">
+                        <p>위치 정보를 확인하는 중...</p>
+                    </div>
+                    <div class="quick-buttons">
+                        <button id="quickCheckIn" class="quick-btn check-in">빠른 출근</button>
+                        <button id="quickCheckOut" class="quick-btn check-out">빠른 퇴근</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 설정 패널 -->
+        <div id="settingsPanel" class="panel hidden">
+            <h2>시스템 설정</h2>
+            
+            <div class="admin-section">
+                <h3>학교 위치 설정</h3>
+                <div class="location-settings">
+                    <div class="coordinate-input">
+                        <label>학교 중심 좌표:</label>
+                        <input type="number" id="schoolLat" placeholder="위도 (예: 36.35466966999793)" step="any">
+                        <input type="number" id="schoolLng" placeholder="경도 (예: 127.42084980011032)" step="any">
+                    </div>
+                    <div class="radius-input">
+                        <label>허용 반경 (미터):</label>
+                        <input type="number" id="allowedRadius" placeholder="500" min="50" max="2000">
+                    </div>
+                    <button id="saveLocation">위치 설정 저장</button>
+                    <button id="getCurrentLocation">현재 위치 가져오기</button>
+                </div>
+                <div id="locationStatus" class="location-status"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>데이터베이스 설정</h3>
+                <div class="database-settings">
+                    <div class="db-info">
+                        <p><strong>테이블 구조:</strong></p>
+                        <ul>
+                            <li>이름 (VARCHAR)</li>
+                            <li>직원 ID (VARCHAR)</li>
+                            <li>날짜 (DATE)</li>
+                            <li>시간 (TIME)</li>
+                            <li>출퇴근 여부 (ENUM: '출근', '퇴근', '결석')</li>
+                            <li>위치 정보 (VARCHAR: '교내', '교외')</li>
+                            <li>GPS 좌표 (VARCHAR)</li>
+                        </ul>
+                    </div>
+                    <button id="createTable">테이블 생성</button>
+                    <button id="resetData">데이터 초기화</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 상태 메시지 -->
+        <div id="statusMessage" class="status-message"></div>
+    </div>
+
+    <script src="backend/api-client.js?v=20251013202137"></script>
+    <script src="script.js?v=20251013202137"></script>
+</body>
+</html>
